@@ -199,3 +199,13 @@ label.f[hidden] { display: none; }
   #printArea .foot { margin-top: 18px; font-size: 9pt; color: #444; border-top: 1px solid #999; padding-top: 6px; }
   @page { size: A4; margin: 15mm; }
 }
+
+/* Tablolar */
+.tablewrap { overflow: auto; max-height: 72vh; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+table.dtab { border-collapse: separate; border-spacing: 0; font-size: .85rem; min-width: 100%; }
+table.dtab th { position: sticky; top: 0; z-index: 2; background: var(--brand); color: #fff; padding: 8px; text-align: left; white-space: nowrap; }
+table.dtab td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.dtab td.first { position: sticky; left: 0; background: var(--card); font-weight: 600; z-index: 1; max-width: 42vw; }
+table.dtab th:first-child { left: 0; z-index: 3; }
+table.dtab tr.hi td { background: var(--mark); }
+dialog textarea { font-family: ui-monospace, monospace; font-size: .8rem; }

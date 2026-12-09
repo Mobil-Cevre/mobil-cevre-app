@@ -1,6 +1,7 @@
 import { db, uid } from './db.js';
 import { processDoc, kindOf, openPdf, renderPdfPage } from './extract.js';
 import { viewCalcList, viewCalc } from './calcview.js';
+import { viewTables, viewTable, loadTables, searchTables } from './tables.js';
 import { buildIndex, addDoc, removeDoc, search, highlight, esc, norm, findRanges } from './search.js';
 
 export const CATEGORIES = [
@@ -250,7 +251,8 @@ async function viewSearch(q) {
     const box = $('#results');
     if (!query) return (box.innerHTML = '');
     if (!res.length) {
-      box.innerHTML = `<div class="empty"><div class="big">🔎</div>Sonuç bulunamadı.</div>`;
+      box.innerHTML = `<div class="empty"><div class="big">🔎</div>Belgelerde sonuç bulunamadı.</div>`;
+      renderTableHits(query);
       return;
     }
     // belgeye göre grupla
@@ -270,6 +272,19 @@ async function viewSearch(q) {
         })
         .join('');
     bindDocClicks(box);
+    renderTableHits(query);
+  };
+  const renderTableHits = async (qq) => {
+    if (k) return;
+    const hits = searchTables(await loadTables(), qq, 8);
+    const el = document.createElement('div');
+    if (!hits.length) return;
+    el.className = 'card listcard';
+    el.innerHTML = `<div style="padding:10px 12px 0"><b>📊 Tablolarda</b> <span class="muted small">${hits.length} satır</span></div><ul class="list">${hits
+      .map((h) => `<li class="item" data-tr="${esc(h.table.id)}" data-row="${h.row}"><div class="body"><div class="s">${esc(h.table.title)}</div><div class="snip">${highlight(h.table.rows[h.row].filter(Boolean).join(' · '), h.terms)}</div></div></li>`)
+      .join('')}</ul>`;
+    $('#results').prepend(el);
+    el.querySelectorAll('[data-tr]').forEach((li) => li.addEventListener('click', () => go(`#/tablo/${encodeURIComponent(li.dataset.tr)}?row=${li.dataset.row}&q=${encodeURIComponent(qq)}`)));
   };
   run();
   $('#sForm').addEventListener('submit', (e) => {
@@ -517,7 +532,7 @@ function viewSoon(title, phase, items) {
 // ---------------- yönlendirme ----------------
 async function route() {
   const { parts, q } = parseHash();
-  const tab = { '': 'home', ara: 'home', kutuphane: 'lib', belge: 'lib', tablolar: 'tables', hesaplar: 'calc', hesap: 'calc', asistan: 'ai', ayarlar: 'home' }[parts[0] || ''];
+  const tab = { '': 'home', ara: 'home', kutuphane: 'lib', belge: 'lib', tablolar: 'tables', tablo: 'tables', hesaplar: 'calc', hesap: 'calc', asistan: 'ai', ayarlar: 'home' }[parts[0] || ''];
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   switch (parts[0]) {
     case undefined:
@@ -531,7 +546,9 @@ async function route() {
     case 'ayarlar':
       return viewSettings();
     case 'tablolar':
-      return viewSoon('Tablolar', 'Faz 3', ['SKKY sektörel deşarj tabloları', 'Kentsel Atıksu Arıtımı limitleri', 'İçme suyu parametre limitleri', 'Düzenli depolama kabul kriterleri', 'Tasarım kriterleri']);
+      return viewTables(view, setTitle, q, toast);
+    case 'tablo':
+      return viewTable(view, setTitle, decodeURIComponent(parts[1] || ''), q, toast);
     case 'hesaplar':
       return viewCalcList(view, setTitle);
     case 'hesap':

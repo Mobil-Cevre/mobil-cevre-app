@@ -19,7 +19,16 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - Adım adım çözüm, kontroller, kayıtlı hesaplar, PDF rapor, paylaş
 - Doğrulama testleri: `node test/calc.test.mjs`
 
+## Faz 3a (tamamlandı): Tablo altyapısı
+- Tablolar ekranı: konu grupları, tüm hücrelerde arama, sabit başlıklı görüntüleyici, satır süzme, kaynak bilgisi
+- Kendi tablonu ekle: Excel'den kopyala-yapıştır (sekme / noktalı virgül / virgül ayraçlı)
+- Deşarj kontrolünde "Limitleri tablodan al"
+- Ana sayfa aramasında tablo sonuçları
+- `scripts/tablo_cikar.py`: Word/PDF/HTML mevzuat dosyasından tabloları çıkarıp kontrol önizlemesi üretir
+- Testler: `node test/tables.test.mjs`
+
 ## Yol haritası
+- Faz 3b: Resmî tablolar (mevzuat metinleri doğrulanarak) ve hazır mevzuat paketi
 - Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi
 - Faz 4: Mevzuat güncellik takibi (GitHub Actions + Resmî Gazete)
 - Faz 5: Asistan (çevrimdışı kuyruk + Claude API), rapor şablonları

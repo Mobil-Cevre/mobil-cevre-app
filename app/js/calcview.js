@@ -2,6 +2,7 @@
 import { db, uid } from './db.js';
 import { fmt } from './calc/core.js';
 import { esc } from './search.js';
+import { pickLimits } from './tables.js';
 import icmesuyu from './calc/icmesuyu.js';
 import kanalizasyon from './calc/kanalizasyon.js';
 import genel from './calc/genel.js';
@@ -91,7 +92,7 @@ export async function viewCalc(view, setTitle, id, q, toast) {
   view.innerHTML = `
     <p class="muted small" style="margin-top:0">${esc(c.desc)}</p>
     <div class="card"><h3>Girdiler</h3><form id="cform" onsubmit="return false">${c.inputs.map(inputHtml).join('')}</form>
-      <button class="btn small" id="reset">↺ Varsayılanlar</button></div>
+      <div class="row"><button class="btn small" id="reset">↺ Varsayılanlar</button>${c.id === 'desarj' ? '<button class="btn small primary" id="fromTable">📊 Limitleri tablodan al</button>' : ''}</div></div>
     <div class="card" id="out"></div>
     <div class="card">
       <label class="f">Proje / kayıt adı <input id="pname" value="${esc(projName)}" placeholder="ör. X Köyü içme suyu isale hattı"></label>
@@ -185,6 +186,17 @@ export async function viewCalc(view, setTitle, id, q, toast) {
       toast('Panoya kopyalandı');
     }
   });
+  view.querySelector('#fromTable')?.addEventListener('click', () =>
+    pickLimits((lim, src) => {
+      for (const [k, val] of Object.entries(lim)) {
+        vals[k + 'l'] = val;
+        const el = form.querySelector(`[data-in="${k}l"]`);
+        if (el) el.value = showNum(val);
+      }
+      run();
+      toast(`${Object.keys(lim).length} limit aktarıldı: ${src}`, 3500);
+    }, toast)
+  );
   run();
 }
 
