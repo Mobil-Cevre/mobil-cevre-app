@@ -43,6 +43,10 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - Sistem talimatı `skill/cevre-muhendisligi-asistani` dosyalarından derlenir (scripts/build.mjs).
 - API anahtarı yalnızca telefondaki IndexedDB'de durur; depoya girmez.
 
+## Yedekleme
+- Ayarlar → Yedekleme: belgeler, orijinal dosyalar, kayıtlı hesaplar, kendi tablolar, asistan geçmişi ve ayarlar tek `.cevreyedek` dosyasına yazılır (API anahtarı yalnızca istenirse).
+- Geri yükleme: "Birleştir" veya "Tamamen değiştir". Eksik/yarım inmiş yedek hiçbir veriyi değiştirmeden reddedilir.
+
 ## Yol haritası
 - Faz 3b: Resmî tablolar (mevzuat metinleri doğrulanarak) ve hazır mevzuat paketi
 - Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi

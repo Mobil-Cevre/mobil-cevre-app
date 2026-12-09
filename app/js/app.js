@@ -4,6 +4,7 @@ import { viewCalcList, viewCalc } from './calcview.js';
 import { fetchUpdates, homeBanner, viewUpdates, docUpdates } from './updates.js';
 import { viewTables, viewTable, loadTables, searchTables } from './tables.js';
 import { viewAssistant, processQueue, settingsCard } from './assistant.js';
+import { backupCard } from './backup.js';
 import { buildIndex, addDoc, removeDoc, search, highlight, esc, norm, findRanges } from './search.js';
 
 export const CATEGORIES = [
@@ -516,10 +517,9 @@ async function viewSettings() {
       <p class="small">Sürüm: <code id="ver">…</code></p>
       <button class="btn" id="checkUpd">Güncelleme kontrol et</button>
     </div>
-    <div class="card"><h3>🔜 Sonraki fazlarda</h3>
-      <p class="small muted">Yedekleme / geri yükleme buraya eklenecek.</p>
-    </div>`;
+    <div class="card" id="bkCard"></div>`;
   settingsCard($('#aiCard'), toast);
+  backupCard($('#bkCard'), toast);
   $('#persist')?.addEventListener('click', async () => {
     const ok = await navigator.storage.persist();
     toast(ok ? 'Kalıcı depolama açıldı' : 'Tarayıcı izin vermedi. Uygulamayı ana ekrana yükleyince tekrar dene.');

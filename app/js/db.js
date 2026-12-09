@@ -60,6 +60,15 @@ export const db = {
     const r = await req2p((await store('meta')).get(key));
     return r ? r.value : def;
   },
+  async allMeta() {
+    return req2p((await store('meta')).getAll());
+  },
+  async allFileIds() {
+    return req2p((await store('files')).getAllKeys());
+  },
+  async clearAll() {
+    for (const n of ['docs', 'files', 'meta']) await req2p((await store(n, 'readwrite')).clear());
+  },
   async setMeta(key, value) {
     return req2p((await store('meta', 'readwrite')).put({ key, value }));
   },

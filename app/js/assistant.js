@@ -176,6 +176,9 @@ export async function processQueue({ toast } = {}) {
   if (!key) return;
   processing = true;
   try {
+    // Uygulama gönderim sırasında kapandıysa yarım kalan istekleri yeniden kuyruğa al.
+    const q0 = await getQueue();
+    if (q0.some((x) => x.status === 'gonderiliyor')) await setQueue(q0.map((x) => (x.status === 'gonderiliyor' ? { ...x, status: 'bekliyor' } : x)));
     for (;;) {
       const q = await getQueue();
       const item = q.slice().reverse().find((x) => x.status === 'bekliyor');
