@@ -26,7 +26,8 @@ for (const [from, to] of copies) {
   cpSync(join(nm, from), join(v, to), { recursive: true });
 }
 
-// Önbelleğe alınacak tüm dosyalar
+// Önbelleğe alınacak tüm dosyalar: [yol, içerik özeti]. Service worker yalnızca özeti
+// değişen dosyaları yeniden indirir. Günlük değişen veri dosyaları önbellek listesine girmez.
 const files = [];
 const walk = (d) => {
   for (const f of readdirSync(d)) {
@@ -36,15 +37,16 @@ const walk = (d) => {
   }
 };
 walk(app);
-const skip = new Set(['sw.js', 'sw-manifest.js']);
+const skip = new Set(['sw.js', 'sw-manifest.js', 'data/guncellemeler.json']);
 const list = files
   .map((p) => relative(app, p).split('\\').join('/'))
-  .filter((p) => !skip.has(p) && !p.endsWith('.map'));
-const hash = createHash('sha256');
-for (const p of list.sort()) hash.update(p).update(readFileSync(join(app, p)));
-const version = hash.digest('hex').slice(0, 12);
+  .filter((p) => !skip.has(p) && !p.endsWith('.map'))
+  .sort();
+const rev = (p) => createHash('sha256').update(readFileSync(join(app, p))).digest('hex').slice(0, 10);
+const entries = list.map((p) => [p, rev(p)]);
+const version = createHash('sha256').update(JSON.stringify(entries)).digest('hex').slice(0, 12);
 writeFileSync(
   join(app, 'sw-manifest.js'),
-  `self.APP_VERSION = ${JSON.stringify(version)};\nself.PRECACHE = ${JSON.stringify(['./', ...list], null, 0)};\n`
+  `self.APP_VERSION = ${JSON.stringify(version)};\nself.PRECACHE = ${JSON.stringify(entries)};\n`
 );
 console.log(`Sürüm ${version}, ${list.length} dosya önbelleğe alınacak.`);

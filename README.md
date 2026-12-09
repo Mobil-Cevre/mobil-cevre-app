@@ -27,6 +27,14 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - `scripts/tablo_cikar.py`: Word/PDF/HTML mevzuat dosyasından tabloları çıkarıp kontrol önizlemesi üretir
 - Testler: `node test/tables.test.mjs`
 
+## Faz 4 (tamamlandı): Mevzuat güncellik takibi
+- GitHub Actions her gün 07:13'te (TR) Resmî Gazete fihristini tarar (`scripts/rg_takip.mjs`), sonucu `app/data/guncellemeler.json`'a yazar ve yayınlar
+- Takip listesi ve anahtar kelimeler: `scripts/takip-listesi.json` (takip = listedeki mevzuatta değişiklik, ilgili = anahtar kelime)
+- Uygulamada: ana sayfa uyarısı, güncellemeler ekranı, kütüphanedeki belgelerle eşleştirme, okundu işaretleme, çevrimdışı son liste
+- Service worker artık yalnızca değişen dosyaları indirir (dosya başına içerik özeti)
+- Not: mevzuat.gov.tr yurt dışı bağlantılara yanıt vermediği için takip Resmî Gazete üzerinden yapılır
+- Testler: `node test/takip.test.mjs`
+
 ## Yol haritası
 - Faz 3b: Resmî tablolar (mevzuat metinleri doğrulanarak) ve hazır mevzuat paketi
 - Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi

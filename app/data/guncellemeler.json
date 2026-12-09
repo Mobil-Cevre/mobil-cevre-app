@@ -1,0 +1,62 @@
+{
+ "items": [
+  {
+   "tarih": "2026-12-03",
+   "baslik": "Atıkların Karayolunda Taşınmasına İlişkin Tebliğde Değişiklik Yapılmasına Dair Tebliğ",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261203-3.htm",
+   "tur": "Tebliğ",
+   "mukerrer": false,
+   "seviye": "ilgili",
+   "kelimeler": [
+    "atik"
+   ]
+  },
+  {
+   "tarih": "2026-11-07",
+   "baslik": "Çevresel Etki Değerlendirmesi Yönetmeliğinde Değişiklik Yapılmasına Dair Yönetmelik",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/11/20261107-3.htm",
+   "tur": "Yönetmelik",
+   "mukerrer": false,
+   "seviye": "takip",
+   "takip": [
+    "Çevresel Etki Değerlendirmesi Yönetmeliği"
+   ]
+  },
+  {
+   "tarih": "2026-10-20",
+   "baslik": "Devlet Su İşleri Genel Müdürlüğü Tarafından Yürütülecek Denizli Merkez Atıksu Arıtma Tesisi Projesinin Yapımı Amacıyla Denizli İli, Merkezefendi İlçesi, Eskihisar Mahallesi Sınırları İçerisinde Bulunan Bazı Taşınmazların, Denizli Büyükşehir Belediye Başkanlığı Tarafından Acele Kamulaştırılması Hakkında Karar (Karar Sayısı: 11901)",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/10/20261020-4.pdf",
+   "tur": "Karar",
+   "mukerrer": false,
+   "seviye": "ilgili",
+   "kelimeler": [
+    "atik",
+    "atiksu",
+    "aritma"
+   ]
+  }
+ ],
+ "sonTarih": "2026-12-10",
+ "taramaZamani": "2026-12-09T22:11:49.611Z",
+ "takipListesi": [
+  "Çevre Kanunu",
+  "Su Kirliliği Kontrolü Yönetmeliği",
+  "Kentsel Atıksu Arıtımı Yönetmeliği",
+  "Atıksu Arıtma Tesisleri Teknik Usuller Tebliği",
+  "İnsani Tüketim Amaçlı Sular Hakkında Yönetmelik",
+  "İçme suyu elde edilen yüzeysel suların kalitesi",
+  "Su kayıplarının kontrolü",
+  "Yüzeysel Su Kalitesi Yönetmeliği",
+  "Yeraltı suları",
+  "Atık Yönetimi Yönetmeliği",
+  "Atıkların Düzenli Depolanmasına Dair Yönetmelik",
+  "Sıfır Atık Yönetmeliği",
+  "Ambalaj Atıklarının Kontrolü Yönetmeliği",
+  "Hafriyat Toprağı, İnşaat ve Yıkıntı Atıkları",
+  "Arıtma çamurlarının toprakta kullanılması",
+  "Çevre İzin ve Lisans Yönetmeliği",
+  "Çevresel Etki Değerlendirmesi Yönetmeliği",
+  "Atıksu altyapı ve evsel katı atık tarifeleri",
+  "Toprak kirliliği"
+ ]
+}

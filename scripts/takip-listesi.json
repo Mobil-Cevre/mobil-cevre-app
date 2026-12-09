@@ -1,0 +1,115 @@
+{
+  "aciklama": "Resmî Gazete'de değişikliği takip edilen mevzuat. 'anahtar', başlıkta aranan ifadedir (Türkçe karakter gerekmez). Kendi listeni buraya ekleyebilirsin.",
+  "takip": [
+    {
+      "ad": "Çevre Kanunu",
+      "anahtar": "cevre kanunu"
+    },
+    {
+      "ad": "Su Kirliliği Kontrolü Yönetmeliği",
+      "anahtar": "su kirliligi kontrolu"
+    },
+    {
+      "ad": "Kentsel Atıksu Arıtımı Yönetmeliği",
+      "anahtar": "kentsel atiksu aritimi"
+    },
+    {
+      "ad": "Atıksu Arıtma Tesisleri Teknik Usuller Tebliği",
+      "anahtar": "atiksu aritma tesisleri teknik usuller"
+    },
+    {
+      "ad": "İnsani Tüketim Amaçlı Sular Hakkında Yönetmelik",
+      "anahtar": "insani tuketim amacli sular"
+    },
+    {
+      "ad": "İçme suyu elde edilen yüzeysel suların kalitesi",
+      "anahtar": "icme suyu elde edilen"
+    },
+    {
+      "ad": "Su kayıplarının kontrolü",
+      "anahtar": "su kayiplarinin kontrolu"
+    },
+    {
+      "ad": "Yüzeysel Su Kalitesi Yönetmeliği",
+      "anahtar": "yuzeysel su kalitesi"
+    },
+    {
+      "ad": "Yeraltı suları",
+      "anahtar": "yeraltı sulari"
+    },
+    {
+      "ad": "Atık Yönetimi Yönetmeliği",
+      "anahtar": "atik yonetimi yonetmeli"
+    },
+    {
+      "ad": "Atıkların Düzenli Depolanmasına Dair Yönetmelik",
+      "anahtar": "atiklarin duzenli depolanmasi"
+    },
+    {
+      "ad": "Sıfır Atık Yönetmeliği",
+      "anahtar": "sifir atik"
+    },
+    {
+      "ad": "Ambalaj Atıklarının Kontrolü Yönetmeliği",
+      "anahtar": "ambalaj atiklarinin kontrolu"
+    },
+    {
+      "ad": "Hafriyat Toprağı, İnşaat ve Yıkıntı Atıkları",
+      "anahtar": "hafriyat topragi"
+    },
+    {
+      "ad": "Arıtma çamurlarının toprakta kullanılması",
+      "anahtar": "camurlarinin toprakta kullanilmasi"
+    },
+    {
+      "ad": "Çevre İzin ve Lisans Yönetmeliği",
+      "anahtar": "cevre izin ve lisans"
+    },
+    {
+      "ad": "Çevresel Etki Değerlendirmesi Yönetmeliği",
+      "anahtar": "cevresel etki degerlendirmesi"
+    },
+    {
+      "ad": "Atıksu altyapı ve evsel katı atık tarifeleri",
+      "anahtar": "atiksu altyapi ve evsel kati atik"
+    },
+    {
+      "ad": "Toprak kirliliği",
+      "anahtar": "toprak kirliliginin"
+    }
+  ],
+  "ilgili_anahtarlar": [
+    "atik",
+    "atiksu",
+    "icme suyu",
+    "icmesuyu",
+    "kanalizasyon",
+    "yagmur suyu",
+    "yagmursuyu",
+    "aritma",
+    "desarj",
+    "su kirliligi",
+    "su kalitesi",
+    "cevre",
+    "cevresel",
+    "ced ",
+    "duzenli depolama",
+    "kompost",
+    "camur",
+    "havza",
+    "su kaynaklari",
+    "su tahsis",
+    "su ve kanalizasyon",
+    "biyogaz",
+    "geri kazanim"
+  ],
+  "haric_anahtarlar": [
+    "universitesi",
+    "universite",
+    "cevre yolu",
+    "cevreyolu",
+    "cevreye duyarli tasarim",
+    "transformator",
+    "yayin yonetmeli"
+  ]
+}

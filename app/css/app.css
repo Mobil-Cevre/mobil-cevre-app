@@ -209,3 +209,9 @@ table.dtab td.first { position: sticky; left: 0; background: var(--card); font-w
 table.dtab th:first-child { left: 0; z-index: 3; }
 table.dtab tr.hi td { background: var(--mark); }
 dialog textarea { font-family: ui-monospace, monospace; font-size: .8rem; }
+
+/* Mevzuat güncellemeleri */
+a.banner { display: block; text-decoration: none; background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+a.banner .small { color: var(--ink); margin-top: 4px; }
+.item.seen { opacity: .6; }
+.item.seen .t { font-weight: 500; }

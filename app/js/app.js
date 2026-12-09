@@ -1,6 +1,7 @@
 import { db, uid } from './db.js';
 import { processDoc, kindOf, openPdf, renderPdfPage } from './extract.js';
 import { viewCalcList, viewCalc } from './calcview.js';
+import { fetchUpdates, homeBanner, viewUpdates, docUpdates } from './updates.js';
 import { viewTables, viewTable, loadTables, searchTables } from './tables.js';
 import { buildIndex, addDoc, removeDoc, search, highlight, esc, norm, findRanges } from './search.js';
 
@@ -232,6 +233,7 @@ async function viewHome() {
   });
   $('#addFirst')?.addEventListener('click', pickFiles);
   bindDocClicks(view);
+  homeBanner($('#updates'), docs);
 }
 
 async function viewSearch(q) {
@@ -356,6 +358,7 @@ async function viewDoc(id, q) {
       </details>
       ${doc.note ? `<p class="small" style="margin:8px 0 0">📝 ${esc(doc.note)}</p>` : ''}
     </div>
+    <div id="docUpd"></div>
     <div class="reader-tools">
       <div class="row" style="flex-wrap:nowrap">
         <input type="search" id="inDoc" placeholder="Bu belgede ara…" value="${esc(initialQ)}" enterkeyhint="search">
@@ -365,6 +368,12 @@ async function viewDoc(id, q) {
       <div class="muted small" id="hitInfo" style="margin-top:4px"></div>
     </div>
     <div id="pages"></div>`;
+
+  docUpdates(doc).then((u) => {
+    if (!u.length) return;
+    $('#docUpd').innerHTML = `<a class="card banner" href="#/guncellemeler?tumu=1"><b>⚠️ Resmî Gazete'de bu mevzuatla ilgili ${u.length} yayın</b>
+      <div class="small">Son: ${new Date(u[0].tarih + 'T12:00:00').toLocaleDateString('tr-TR')} – ${esc(u[0].baslik)}. Bu belge daha eski tarihli olabilir; güncel metni kontrol et.</div></a>`;
+  });
 
   // sayfalar
   const pagesEl = $('#pages');
@@ -497,12 +506,16 @@ async function viewSettings() {
       <p class="small">Kalıcı depolama: <b>${persisted ? '✅ açık' : '⚠️ kapalı'}</b>. Açık olduğunda telefon yer açmak için belgelerini silemez.</p>
       ${persisted ? '' : '<button class="btn primary" id="persist">Kalıcı depolamayı iste</button>'}
     </div>
+    <div class="card"><h3>🗞 Mevzuat takibi</h3>
+      <p class="small">Resmî Gazete her sabah otomatik taranır; takip listesindeki mevzuatta değişiklik olursa ana sayfada uyarı görürsün.</p>
+      <a class="btn" href="#/guncellemeler?tumu=1">Güncellemeleri gör</a>
+    </div>
     <div class="card"><h3>📲 Uygulama</h3>
       <p class="small">Sürüm: <code id="ver">…</code></p>
       <button class="btn" id="checkUpd">Güncelleme kontrol et</button>
     </div>
     <div class="card"><h3>🔜 Sonraki fazlarda</h3>
-      <p class="small muted">Yedekleme/geri yükleme, Claude API anahtarı, mevzuat güncelleme takibi buraya eklenecek.</p>
+      <p class="small muted">Yedekleme/geri yükleme ve Claude API anahtarı buraya eklenecek.</p>
     </div>`;
   $('#persist')?.addEventListener('click', async () => {
     const ok = await navigator.storage.persist();
@@ -532,7 +545,7 @@ function viewSoon(title, phase, items) {
 // ---------------- yönlendirme ----------------
 async function route() {
   const { parts, q } = parseHash();
-  const tab = { '': 'home', ara: 'home', kutuphane: 'lib', belge: 'lib', tablolar: 'tables', tablo: 'tables', hesaplar: 'calc', hesap: 'calc', asistan: 'ai', ayarlar: 'home' }[parts[0] || ''];
+  const tab = { '': 'home', ara: 'home', kutuphane: 'lib', belge: 'lib', tablolar: 'tables', tablo: 'tables', hesaplar: 'calc', hesap: 'calc', asistan: 'ai', ayarlar: 'home', guncellemeler: 'home' }[parts[0] || ''];
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   switch (parts[0]) {
     case undefined:
@@ -545,6 +558,8 @@ async function route() {
       return viewDoc(parts[1], q);
     case 'ayarlar':
       return viewSettings();
+    case 'guncellemeler':
+      return viewUpdates(view, setTitle, docs, toast);
     case 'tablolar':
       return viewTables(view, setTitle, q, toast);
     case 'tablo':
@@ -571,7 +586,10 @@ function netBadge() {
   b.textContent = navigator.onLine ? 'çevrimiçi' : 'çevrimdışı';
   b.classList.toggle('off', !navigator.onLine);
 }
-window.addEventListener('online', netBadge);
+window.addEventListener('online', () => {
+  netBadge();
+  fetchUpdates().then(() => !parseHash().parts.length && homeBanner($('#updates'), docs));
+});
 window.addEventListener('offline', netBadge);
 
 // ---------------- başlangıç ----------------
@@ -581,6 +599,7 @@ async function init() {
   buildIndex(all.filter((d) => d.pages?.length));
   docs = all.map(summary);
   route();
+  fetchUpdates().then(() => !parseHash().parts.length && $('#updates') && homeBanner($('#updates'), docs));
   // yarım kalan işlemleri sürdür
   for (const d of all) if (d.status === 'processing') enqueue(d.id);
 
