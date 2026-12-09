@@ -1,5 +1,6 @@
 import { db, uid } from './db.js';
 import { processDoc, kindOf, openPdf, renderPdfPage } from './extract.js';
+import { viewCalcList, viewCalc } from './calcview.js';
 import { buildIndex, addDoc, removeDoc, search, highlight, esc, norm, findRanges } from './search.js';
 
 export const CATEGORIES = [
@@ -516,7 +517,7 @@ function viewSoon(title, phase, items) {
 // ---------------- yönlendirme ----------------
 async function route() {
   const { parts, q } = parseHash();
-  const tab = { '': 'home', ara: 'home', kutuphane: 'lib', belge: 'lib', tablolar: 'tables', hesaplar: 'calc', asistan: 'ai', ayarlar: 'home' }[parts[0] || ''];
+  const tab = { '': 'home', ara: 'home', kutuphane: 'lib', belge: 'lib', tablolar: 'tables', hesaplar: 'calc', hesap: 'calc', asistan: 'ai', ayarlar: 'home' }[parts[0] || ''];
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   switch (parts[0]) {
     case undefined:
@@ -532,7 +533,9 @@ async function route() {
     case 'tablolar':
       return viewSoon('Tablolar', 'Faz 3', ['SKKY sektörel deşarj tabloları', 'Kentsel Atıksu Arıtımı limitleri', 'İçme suyu parametre limitleri', 'Düzenli depolama kabul kriterleri', 'Tasarım kriterleri']);
     case 'hesaplar':
-      return viewSoon('Hesaplar', 'Faz 2', ['İçme suyu şebeke ve arıtma', 'Kanalizasyon (Manning)', 'Yağmursuyu (rasyonel metot)', 'Atıksu arıtma (aktif çamur vb.)', 'Katı atık', 'Birim dönüştürücü']);
+      return viewCalcList(view, setTitle);
+    case 'hesap':
+      return viewCalc(view, setTitle, parts[1], q, toast);
     case 'asistan':
       return viewSoon('Asistan', 'Faz 5', ['Çevrimdışı soru kuyruğu', 'Dosyadan özet / rapor isteme', 'Hazır rapor şablonları']);
     default:

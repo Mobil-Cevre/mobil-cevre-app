@@ -168,3 +168,34 @@ mark.cur { background: #ff9f43; }
 .jobbar:not([hidden]) ~ .fab { bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 90px); }
 dialog { border: 0; border-radius: 16px; padding: 18px; width: min(92vw, 480px); background: var(--card); color: var(--ink); }
 dialog::backdrop { background: rgba(0,0,0,.45); }
+
+/* Hesaplar */
+table.res { width: 100%; border-collapse: collapse; }
+table.res td { padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+table.res td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+table.res td.unit { color: var(--muted); font-size: .8rem; padding-left: 6px; white-space: nowrap; }
+table.res tr.main td { background: var(--brand-2); color: var(--brand); font-size: 1.02rem; }
+table.rtab { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .85rem; }
+table.rtab th, table.rtab td { padding: 6px; border-bottom: 1px solid var(--line); text-align: center; }
+table.rtab th { color: var(--muted); font-weight: 600; }
+.check { padding: 6px 0; font-size: .9rem; }
+.check.bad { color: var(--danger); }
+ol.steps { padding-left: 20px; margin: 8px 0 0; }
+ol.steps li { margin-bottom: 8px; font-size: .86rem; line-height: 1.5; font-family: ui-monospace, "Roboto Mono", monospace; overflow-wrap: anywhere; }
+.notes { margin-top: 10px; background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 4px 12px; font-size: .84rem; }
+.btn.small { padding: 6px 10px; font-size: .85rem; }
+label.f[hidden] { display: none; }
+
+/* Rapor yazdırma */
+#printArea { display: none; }
+@media print {
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { display: block; color: #000; font: 11pt/1.45 "Times New Roman", serif; padding: 0 6mm; }
+  #printArea h1 { font-size: 16pt; border-bottom: 2px solid #000; padding-bottom: 4px; }
+  #printArea h2 { font-size: 12pt; margin: 14px 0 6px; }
+  #printArea table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  #printArea td, #printArea th { border: 1px solid #999; padding: 4px 6px; }
+  #printArea td.num { text-align: right; }
+  #printArea .foot { margin-top: 18px; font-size: 9pt; color: #444; border-top: 1px solid #999; padding-top: 6px; }
+  @page { size: A4; margin: 15mm; }
+}

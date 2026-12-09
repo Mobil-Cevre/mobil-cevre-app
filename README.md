@@ -9,8 +9,15 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - Belge okuyucu: belge içi arama, vurgulama, orijinal sayfa görüntüsü, not, favori
 - Tamamen çevrimdışı çalışma; tüm veriler yalnızca telefonda (IndexedDB)
 
+## Faz 2a (tamamlandı): Hesaplar
+- İçme suyu: nüfus projeksiyonu, su ihtiyacı, depo hacmi, Hazen-Williams, Darcy-Weisbach, çap seçimi, pompa gücü, su kaybı, kimyasal dozaj, CT, çökeltim/filtre
+- Kanalizasyon: atıksu debisi + pik faktörü, Manning kısmi dolu, kanal çapı seçimi, minimum eğim
+- Genel: kirlilik yükü, birim dönüştürücü
+- Adım adım çözüm, kontroller, kayıtlı hesaplar, PDF rapor, paylaş
+- Doğrulama testleri: `node test/calc.test.mjs`
+
 ## Yol haritası
-- Faz 2: Hesaplar (içme suyu, kanalizasyon, yağmursuyu, atıksu arıtma, katı atık)
+- Faz 2b: Yağmursuyu, atıksu arıtma, katı atık hesapları
 - Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi
 - Faz 4: Mevzuat güncellik takibi (GitHub Actions + Resmî Gazete)
 - Faz 5: Asistan (çevrimdışı kuyruk + Claude API), rapor şablonları
