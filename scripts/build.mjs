@@ -1,0 +1,50 @@
+// Vendor dosyalarını app/vendor altına kopyalar ve service worker önbellek listesini üretir.
+import { cpSync, mkdirSync, readdirSync, statSync, writeFileSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
+
+const root = new URL('..', import.meta.url).pathname;
+const nm = join(root, 'node_modules');
+const app = join(root, 'app');
+const v = join(app, 'vendor');
+
+const copies = [
+  ['pdfjs-dist/build/pdf.min.mjs', 'pdfjs/pdf.min.mjs'],
+  ['pdfjs-dist/build/pdf.worker.min.mjs', 'pdfjs/pdf.worker.min.mjs'],
+  ['pdfjs-dist/cmaps', 'pdfjs/cmaps'],
+  ['pdfjs-dist/standard_fonts', 'pdfjs/standard_fonts'],
+  ['tesseract.js/dist/tesseract.min.js', 'tesseract/tesseract.min.js'],
+  ['tesseract.js/dist/worker.min.js', 'tesseract/worker.min.js'],
+  ['tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract/core/tesseract-core-lstm.wasm.js'],
+  ['tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'tesseract/core/tesseract-core-simd-lstm.wasm.js'],
+  ['@tesseract.js-data/tur/4.0.0_best_int/tur.traineddata.gz', 'tesseract/lang/tur.traineddata.gz'],
+  ['mammoth/mammoth.browser.min.js', 'mammoth/mammoth.browser.min.js'],
+  ['minisearch/dist/es/index.js', 'minisearch/index.js'],
+];
+for (const [from, to] of copies) {
+  mkdirSync(join(v, to, '..'), { recursive: true });
+  cpSync(join(nm, from), join(v, to), { recursive: true });
+}
+
+// Önbelleğe alınacak tüm dosyalar
+const files = [];
+const walk = (d) => {
+  for (const f of readdirSync(d)) {
+    const p = join(d, f);
+    if (statSync(p).isDirectory()) walk(p);
+    else files.push(p);
+  }
+};
+walk(app);
+const skip = new Set(['sw.js', 'sw-manifest.js']);
+const list = files
+  .map((p) => relative(app, p).split('\\').join('/'))
+  .filter((p) => !skip.has(p) && !p.endsWith('.map'));
+const hash = createHash('sha256');
+for (const p of list.sort()) hash.update(p).update(readFileSync(join(app, p)));
+const version = hash.digest('hex').slice(0, 12);
+writeFileSync(
+  join(app, 'sw-manifest.js'),
+  `self.APP_VERSION = ${JSON.stringify(version)};\nself.PRECACHE = ${JSON.stringify(['./', ...list], null, 0)};\n`
+);
+console.log(`Sürüm ${version}, ${list.length} dosya önbelleğe alınacak.`);

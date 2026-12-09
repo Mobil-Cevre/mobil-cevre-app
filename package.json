@@ -1,0 +1,21 @@
+{
+  "name": "cevre-muhendisligi-app",
+  "version": "1.0.0",
+  "description": "Çevre Mühendisliği Cep Asistanı (PWA)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "npm run build && python3 -m http.server 8765 -d app"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@tesseract.js-data/tur": "^1.0.0",
+    "mammoth": "^1.13.1",
+    "minisearch": "^7.2.0",
+    "pdfjs-dist": "^4.10.38",
+    "tesseract.js": "^5.1.1",
+    "tesseract.js-core": "^5.1.1"
+  },
+  "private": true
+}

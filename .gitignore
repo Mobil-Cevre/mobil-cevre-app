@@ -1,0 +1,3 @@
+node_modules/
+app/vendor/
+app/sw-manifest.js

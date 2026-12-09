@@ -1,0 +1,25 @@
+# Çevre Mühendisliği Cep Asistanı
+
+Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (PWA).
+
+## Faz 1 (tamamlandı)
+- Mevzuat kütüphanesi: PDF, Word (.docx), TXT, fotoğraf yükleme; konu ve tür sınıflandırması
+- Taranmış PDF ve fotoğraflar için cihaz üzerinde Türkçe OCR (tesseract.js)
+- Tüm belgelerde tam metin arama (Türkçe karakter ve ünsüz yumuşaması toleranslı, "tam ifade" desteği)
+- Belge okuyucu: belge içi arama, vurgulama, orijinal sayfa görüntüsü, not, favori
+- Tamamen çevrimdışı çalışma; tüm veriler yalnızca telefonda (IndexedDB)
+
+## Yol haritası
+- Faz 2: Hesaplar (içme suyu, kanalizasyon, yağmursuyu, atıksu arıtma, katı atık)
+- Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi
+- Faz 4: Mevzuat güncellik takibi (GitHub Actions + Resmî Gazete)
+- Faz 5: Asistan (çevrimdışı kuyruk + Claude API), rapor şablonları
+
+## Geliştirme
+```
+npm install
+npm run serve   # http://localhost:8765
+```
+Yayın: `main` dalına her gönderimde GitHub Actions uygulamayı derleyip GitHub Pages'e yükler.
+
+`skill/` klasöründe Claude için "Çevre Mühendisliği Asistanı" becerisi bulunur.
