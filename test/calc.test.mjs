@@ -5,8 +5,10 @@ import ic from '../app/js/calc/icmesuyu.js';
 import kn from '../app/js/calc/kanalizasyon.js';
 import ge from '../app/js/calc/genel.js';
 import at from '../app/js/calc/atiksu.js';
+import ys from '../app/js/calc/yagmursuyu.js';
+import ka from '../app/js/calc/katiatik.js';
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${msg}: ${a} ≠ ${b}`);
-const all = [...ic, ...kn, ...at, ...ge];
+const all = [...ic, ...kn, ...at, ...ys, ...ka, ...ge];
 const defs = (c) => Object.fromEntries(c.inputs.map((i) => [i.id, i.type === 'select' ? i.def : Number(i.def)]));
 
 // Manning tam dolu (elle): D=0.3, S=0.005, n=0.013
@@ -55,6 +57,24 @@ near(g(iz, 'Çubuklar arası geçiş hızı'), 0.75, 1e-9, 'Izgara geçiş hız�
 const dsC = at.find((c) => c.id === 'desarj');
 assert.equal(dsC.compute(defs(dsC)).checks.length, 0, 'Varsayılan limit yok');
 assert.equal(g(dsC.compute({ ...defs(dsC), KOIl: 50 }), 'Uygun olmayan'), 1, 'KOİ aşımı');
+// Rasyonel: C=0,5, i=100 mm/h, A=10 ha → Q = 0,5·100·10/360 = 1,3889 m³/s
+const ra = ys.find((c) => c.id === 'rasyonel');
+near(g(ra.compute({ ...defs(ra), C: 0.5, i: 100, A: 10 }), 'Pik debi Q') / 1000, 1.38889, 1e-4, 'Rasyonel');
+// L/s·ha girişi: 277,78 L/s·ha = 100 mm/h
+near(g(ra.compute({ ...defs(ra), C: 0.5, i: 277.78, A: 10, birim: 'ls' }), 'Pik debi Q') / 1000, 1.38889, 1e-4, 'Rasyonel L/s·ha');
+// Kirpich: L=1000 m, S=0,01 → 0,0195·1000^0,77·0,01^-0,385
+const tcC = ys.find((c) => c.id === 'toplanma');
+near(g(tcC.compute({ ...defs(tcC), L: 1000, H: 10, Lk: 0 }), 'Yüzeyde akış süresi'), 0.0195 * 1000 ** 0.77 * 0.01 ** -0.385, 1e-9, 'Kirpich');
+// Dikdörtgen kanal: bulunan derinlik Manning'i sağlamalı
+const dk = ys.find((c) => c.id === 'dikdortgen-kanal');
+const dko = dk.compute(defs(dk)); const yn = g(dko, 'Normal derinlik yn');
+near((1 / 0.015) * 1.5 * yn * ((1.5 * yn) / (1.5 + 2 * yn)) ** (2 / 3) * Math.sqrt(0.003), 2.5, 1e-6, 'Dikdörtgen kanal');
+// Kompost: karışım hedef C/N'yi vermeli
+const ko = ka.find((c) => c.id === 'kompost'); const kv = defs(ko); const kr = ko.compute(kv);
+const xk = kr.results[0].value; near((kv.CN1 * kv.N1 + xk * kv.CN2 * kv.N2) / (kv.N1 + xk * kv.N2), kv.T, 1e-9, 'Kompost C/N');
+// Depolama ömrü: büyüme yokken ömür = kapasite / yıllık hacim
+const dp = ka.find((c) => c.id === 'depolama');
+near(g(dp.compute({ ...defs(dp), g: 0 }), 'Depolama alanı ömrü'), 1500000 / (36000 / 0.9 * 1.2), 1e-9, 'Depolama ömrü');
 // Tüm hesaplar varsayılanlarla hatasız ve sonlu sonuç üretmeli
 for (const c of all) {
   const out = c.compute(defs(c));

@@ -6,16 +6,18 @@ import icmesuyu from './calc/icmesuyu.js';
 import kanalizasyon from './calc/kanalizasyon.js';
 import genel from './calc/genel.js';
 import atiksu from './calc/atiksu.js';
+import yagmursuyu from './calc/yagmursuyu.js';
+import katiatik from './calc/katiatik.js';
 
 export const GROUPS = [
   { id: 'icmesuyu', name: 'İçme Suyu', ic: '💧' },
   { id: 'kanalizasyon', name: 'Kanalizasyon', ic: '🚽' },
-  { id: 'yagmursuyu', name: 'Yağmursuyu', ic: '🌧️', soon: true },
+  { id: 'yagmursuyu', name: 'Yağmursuyu', ic: '🌧️' },
   { id: 'atiksu', name: 'Atıksu Arıtma', ic: '🏭' },
-  { id: 'katiatik', name: 'Katı Atık', ic: '🗑️', soon: true },
+  { id: 'katiatik', name: 'Katı Atık', ic: '🗑️' },
   { id: 'genel', name: 'Genel', ic: '🔧' },
 ];
-export const CALCS = [...icmesuyu, ...kanalizasyon, ...atiksu, ...genel];
+export const CALCS = [...icmesuyu, ...kanalizasyon, ...yagmursuyu, ...atiksu, ...katiatik, ...genel];
 const byId = (id) => CALCS.find((c) => c.id === id);
 
 const parseNum = (s) => {
