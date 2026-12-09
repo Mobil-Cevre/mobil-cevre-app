@@ -568,6 +568,7 @@ async function init() {
   for (const d of all) if (d.status === 'processing') enqueue(d.id);
 
   if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller; // ilk kurulumda yeniden yükleme yapma
     const reg = await navigator.serviceWorker.register('sw.js');
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
@@ -580,7 +581,7 @@ async function init() {
     });
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloaded || running) return;
+      if (!hadController || reloaded || running) return;
       reloaded = true;
       location.reload();
     });

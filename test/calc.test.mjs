@@ -4,8 +4,9 @@ import { manningPartial, hazenWilliamsHf, swameeJain } from '../app/js/calc/core
 import ic from '../app/js/calc/icmesuyu.js';
 import kn from '../app/js/calc/kanalizasyon.js';
 import ge from '../app/js/calc/genel.js';
+import at from '../app/js/calc/atiksu.js';
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol * Math.abs(b), `${msg}: ${a} ≠ ${b}`);
-const all = [...ic, ...kn, ...ge];
+const all = [...ic, ...kn, ...at, ...ge];
 const defs = (c) => Object.fromEntries(c.inputs.map((i) => [i.id, i.type === 'select' ? i.def : Number(i.def)]));
 
 // Manning tam dolu (elle): D=0.3, S=0.005, n=0.013
@@ -35,6 +36,25 @@ near(br.results.find((x) => x.label === 'm³/gün').value, 86.4, 1e-9, 'Birim');
 const me = kn.find((c) => c.id === 'min-egim').compute(defs(kn.find((c) => c.id === 'min-egim')));
 near(me.results.find((x) => x.label === 'Bu eğimde hız').value, 0.6, 1e-3, 'Min. eğimde hız');
 assert.ok(me.results[0].value > 1 && me.results[0].value < 20, 'Min. eğim makul aralıkta (‰)');
+// Aktif çamur, elle çözüm (20 °C, kd düzeltmesi yok):
+// XV = 10·0,6·10000·195/(1+0,6) = 7 312 500 g → V = 2437,5 m³, HRT = 5,85 h, F/M = 0,2735
+const acDef = defs(at.find((c) => c.id === 'aktif-camur'));
+const ac = at.find((c) => c.id === 'aktif-camur').compute({ ...acDef, T: 20 });
+const g = (o, l) => o.results.find((x) => x.label === l).value;
+near(g(ac, 'Havuz hacmi V'), 2437.5, 1e-9, 'Aktif çamur hacim');
+near(g(ac, 'Hidrolik bekleme süresi'), 5.85, 1e-9, 'HRT');
+near(g(ac, 'F/M oranı'), 2000000 / (2437.5 * 3000), 1e-9, 'F/M');
+near(g(ac, 'Geri devir oranı R'), 3750 / (8000 - 3750), 1e-9, 'Geri devir');
+// Oksijen: Q(S0-S)/f - 1.42Px = 10000·195/1000/0.68 - 1.42·731 = 2867.6 - 1038.0
+const ox = at.find((c) => c.id === 'oksijen').compute(defs(at.find((c) => c.id === 'oksijen')));
+near(g(ox, 'Karbonlu O₂ ihtiyacı'), 1950 / 0.68 - 1.42 * 731, 1e-9, 'Oksijen');
+// Izgara: vb = 0,3/(1·0,6·20/30) = 0,75 m/s
+const iz = at.find((c) => c.id === 'izgara').compute(defs(at.find((c) => c.id === 'izgara')));
+near(g(iz, 'Çubuklar arası geçiş hızı'), 0.75, 1e-9, 'Izgara geçiş hızı');
+// Deşarj: limit girilmeyince kontrol yok; limit girilince aşım yakalanmalı
+const dsC = at.find((c) => c.id === 'desarj');
+assert.equal(dsC.compute(defs(dsC)).checks.length, 0, 'Varsayılan limit yok');
+assert.equal(g(dsC.compute({ ...defs(dsC), KOIl: 50 }), 'Uygun olmayan'), 1, 'KOİ aşımı');
 // Tüm hesaplar varsayılanlarla hatasız ve sonlu sonuç üretmeli
 for (const c of all) {
   const out = c.compute(defs(c));
