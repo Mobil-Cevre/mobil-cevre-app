@@ -215,3 +215,26 @@ a.banner { display: block; text-decoration: none; background: var(--warn-bg); bo
 a.banner .small { color: var(--ink); margin-top: 4px; }
 .item.seen { opacity: .6; }
 .item.seen .t { font-weight: 500; }
+
+/* Asistan */
+.input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+textarea.input { resize: vertical; line-height: 1.45; }
+.chip.att { display: inline-block; margin: 2px 0; font-size: .78rem; padding: 4px 10px; white-space: normal; }
+.chip.att a { text-decoration: none; margin-left: 4px; color: var(--danger); }
+.aiitem summary { list-style: none; cursor: pointer; }
+.aiitem summary::-webkit-details-marker { display: none; }
+.aiitem .aihead { margin-bottom: 4px; }
+.err { color: var(--danger); }
+.md { font-size: .93rem; line-height: 1.55; overflow-wrap: anywhere; }
+.md h2 { font-size: 1.12rem; margin: 14px 0 6px; } .md h3 { font-size: 1rem; margin: 12px 0 4px; } .md h4, .md h5 { font-size: .95rem; margin: 10px 0 4px; }
+.md ul, .md ol { padding-left: 20px; } .md li { margin: 3px 0; }
+.md pre { background: var(--bg); padding: 8px; border-radius: 8px; overflow-x: auto; font-size: .8rem; }
+.md code { font-family: ui-monospace, monospace; font-size: .85em; }
+.md blockquote { margin: 8px 0; padding: 6px 10px; border-left: 3px solid var(--warn); background: var(--warn-bg); border-radius: 6px; }
+.md .tablewrap { max-height: none; margin: 8px 0; } .md table.rtab { margin: 0; } .md table.rtab td { text-align: left; }
+.md.live { opacity: .85; }
+dialog.dlg { width: min(560px, 94vw); border: none; border-radius: var(--radius); background: var(--card); color: var(--ink); padding: 16px; }
+.picklist { max-height: 55vh; overflow-y: auto; }
+.pick { display: flex; gap: 10px; align-items: flex-start; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.pick input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+@media print { #printArea blockquote { border-left: 3px solid #999; margin: 6px 0; padding-left: 8px; } #printArea h2, #printArea h3 { font-size: 12pt; } }

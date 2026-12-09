@@ -35,6 +35,14 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - Not: mevzuat.gov.tr yurt dışı bağlantılara yanıt vermediği için takip Resmî Gazete üzerinden yapılır
 - Testler: `node test/takip.test.mjs`
 
+## Faz 5 (tamamlandı): Asistan
+- Şablonlar: serbest soru, belge özeti, mevzuat özeti, hesap raporu, deşarj uygunluk.
+- Ekler: kütüphanedeki belgeler (PDF dosyanın kendisiyle, diğerleri çıkarılmış metinle) ve kayıtlı hesaplar.
+- İnternet yokken istekler kuyrukta bekler; uygulama çevrimiçi açıldığında Claude API'ye gönderilir. Devam soruları önceki konuşmayla gider.
+- Çevrimdışı taslak: yapay zekâ kullanmadan belge yapısından (madde ve tablo başlıkları, RG tarihi) ve kayıtlı hesaplardan rapor taslağı.
+- Sistem talimatı `skill/cevre-muhendisligi-asistani` dosyalarından derlenir (scripts/build.mjs).
+- API anahtarı yalnızca telefondaki IndexedDB'de durur; depoya girmez.
+
 ## Yol haritası
 - Faz 3b: Resmî tablolar (mevzuat metinleri doğrulanarak) ve hazır mevzuat paketi
 - Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi

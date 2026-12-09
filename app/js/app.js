@@ -3,6 +3,7 @@ import { processDoc, kindOf, openPdf, renderPdfPage } from './extract.js';
 import { viewCalcList, viewCalc } from './calcview.js';
 import { fetchUpdates, homeBanner, viewUpdates, docUpdates } from './updates.js';
 import { viewTables, viewTable, loadTables, searchTables } from './tables.js';
+import { viewAssistant, processQueue, settingsCard } from './assistant.js';
 import { buildIndex, addDoc, removeDoc, search, highlight, esc, norm, findRanges } from './search.js';
 
 export const CATEGORIES = [
@@ -510,13 +511,15 @@ async function viewSettings() {
       <p class="small">Resmî Gazete her sabah otomatik taranır; takip listesindeki mevzuatta değişiklik olursa ana sayfada uyarı görürsün.</p>
       <a class="btn" href="#/guncellemeler?tumu=1">Güncellemeleri gör</a>
     </div>
+    <div class="card" id="aiCard"></div>
     <div class="card"><h3>📲 Uygulama</h3>
       <p class="small">Sürüm: <code id="ver">…</code></p>
       <button class="btn" id="checkUpd">Güncelleme kontrol et</button>
     </div>
     <div class="card"><h3>🔜 Sonraki fazlarda</h3>
-      <p class="small muted">Yedekleme/geri yükleme ve Claude API anahtarı buraya eklenecek.</p>
+      <p class="small muted">Yedekleme / geri yükleme buraya eklenecek.</p>
     </div>`;
+  settingsCard($('#aiCard'), toast);
   $('#persist')?.addEventListener('click', async () => {
     const ok = await navigator.storage.persist();
     toast(ok ? 'Kalıcı depolama açıldı' : 'Tarayıcı izin vermedi. Uygulamayı ana ekrana yükleyince tekrar dene.');
@@ -569,7 +572,7 @@ async function route() {
     case 'hesap':
       return viewCalc(view, setTitle, parts[1], q, toast);
     case 'asistan':
-      return viewSoon('Asistan', 'Faz 5', ['Çevrimdışı soru kuyruğu', 'Dosyadan özet / rapor isteme', 'Hazır rapor şablonları']);
+      return viewAssistant(view, setTitle, q, toast);
     default:
       return viewHome();
   }
@@ -588,6 +591,7 @@ function netBadge() {
 }
 window.addEventListener('online', () => {
   netBadge();
+  processQueue({ toast }); // çevrimdışıyken kuyruğa eklenen soruları gönder
   fetchUpdates().then(() => !parseHash().parts.length && homeBanner($('#updates'), docs));
 });
 window.addEventListener('offline', netBadge);
@@ -600,6 +604,7 @@ async function init() {
   docs = all.map(summary);
   route();
   fetchUpdates().then(() => !parseHash().parts.length && $('#updates') && homeBanner($('#updates'), docs));
+  processQueue({ toast });
   // yarım kalan işlemleri sürdür
   for (const d of all) if (d.status === 'processing') enqueue(d.id);
 

@@ -1,3 +1,4 @@
 node_modules/
 app/vendor/
 app/sw-manifest.js
+app/js/ai-skill.js

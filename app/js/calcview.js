@@ -266,3 +266,44 @@ function printReport(c, vals, r, name) {
     <p class="foot">Bu rapor Çevre Mühendisliği Cep Asistanı ile hazırlanmıştır. "Kabul" olarak işaretli değerler ilgili mevzuat ve şartnameye göre kontrol edilmelidir.</p>`;
   window.print();
 }
+
+// Kayıtlı bir hesabı (calcHistory kaydı) Hesap Raporu şablonunda Markdown metne çevirir.
+// Hem çevrimdışı taslak raporda hem de Claude'a ek olarak gönderilirken kullanılır.
+export function calcMarkdown(rec) {
+  const c = byId(rec.calcId);
+  if (!c) return null;
+  const vals = { ...defaults(c), ...rec.vals };
+  let r;
+  try {
+    r = c.compute(vals);
+  } catch {
+    return null;
+  }
+  const cell = (s) => String(s).replace(/\|/g, '/');
+  const L = [`# ${c.title} Hesap Raporu`, '', `**${rec.name}** · ${new Date(rec.date).toLocaleString('tr-TR')}`, ''];
+  L.push('## 1. Amaç', c.desc, '');
+  L.push('## 2. Girdiler', '| Parametre | Değer | Birim |', '|---|---|---|');
+  for (const [a, b, u] of inputRows(c, vals)) L.push(`| ${cell(a)} | ${cell(b)} | ${cell(u)} |`);
+  const kab = c.inputs.filter((i) => i.kabul && (!i.show || i.show(vals)));
+  L.push('', '## 3. Kabuller');
+  L.push(...(kab.length ? kab.map((i) => `- ⚠️ Kabul: ${i.label} = ${fmt(vals[i.id], 6)} ${i.unit || ''}${i.help ? ' — ' + i.help : ''}`) : ['- Hesapta "kabul" olarak işaretli girdi yok.']));
+  L.push('', '## 4–5. Formüller ve hesap', ...(r.steps || []).map((s, i) => `${i + 1}. ${s}`));
+  if (r.table) {
+    L.push('', `| ${r.table.head.map(cell).join(' | ')} |`, `|${r.table.head.map(() => '---').join('|')}|`);
+    for (const row of r.table.rows) L.push(`| ${row.map(cell).join(' | ')} |`);
+  }
+  L.push('', '## 6. Sonuç', '| Sonuç | Değer | Birim |', '|---|---|---|');
+  for (const x of r.results.filter((x) => x.value != null)) L.push(`| ${x.main ? '**' + cell(x.label) + '**' : cell(x.label)} | ${fmt(x.value, x.d)} | ${cell(x.unit || '')} |`);
+  if (r.checks?.length) {
+    L.push('', '**Kontroller**');
+    for (const k of r.checks) L.push(`- ${k.ok === true ? '✅' : k.ok === false ? '❌' : 'ℹ️'} ${k.label} — ${k.text}`);
+  }
+  L.push('', '## 7. Mevzuat uygunluğu', '- İlgili yönetmelik/şartname maddeleriyle karşılaştırma **doğrulanmalı**. Uygulama mevzuat limiti uydurmaz; limitler kullanıcı girdisidir.');
+  if (r.notes?.length) L.push(...r.notes.map((n) => `- ⚠️ ${n}`));
+  L.push('', '## 8. Kaynaklar', '- Çevre Mühendisliği Cep Asistanı hesap modülü (formüller adım adım çözümde).');
+  return { title: `${c.title} – ${rec.name}`, calcId: c.id, md: L.join('\n') };
+}
+
+export async function savedCalcs() {
+  return (await db.getMeta('calcHistory', [])).filter((h) => byId(h.calcId)).map((h) => ({ ...h, title: byId(h.calcId).title }));
+}
