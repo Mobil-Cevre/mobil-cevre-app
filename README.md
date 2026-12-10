@@ -27,6 +27,10 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - `scripts/tablo_cikar.py`: Word/PDF/HTML mevzuat dosyasından tabloları çıkarıp kontrol önizlemesi üretir
 - Testler: `node test/tables.test.mjs`
 
+## Faz 3b (sürüyor): Resmî tablolar
+- SKKY Ek tabloları (119; son değişiklik RG 23/10/2025-33056) ve SKKY İdari Usuller Tebliği numune alma sıklığı tabloları (1.a, 1.b)
+- `scripts/mevzuat_tablolari.py`: `tablo_cikar.py` çıktısını değer değiştirmeden uygulama biçimine çevirir (birim ayırma, elle düzeltmeler kaynak notunda yazılır)
+
 ## Faz 4 (tamamlandı): Mevzuat güncellik takibi
 - GitHub Actions her gün 07:13'te (TR) Resmî Gazete fihristini tarar (`scripts/rg_takip.mjs`), sonucu `app/data/guncellemeler.json`'a yazar ve yayınlar
 - Takip listesi ve anahtar kelimeler: `scripts/takip-listesi.json` (takip = listedeki mevzuatta değişiklik, ilgili = anahtar kelime)
@@ -46,7 +50,7 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - Geri yükleme: "Birleştir" veya "Tamamen değiştir". Eksik/yarım inmiş yedek hiçbir veriyi değiştirmeden reddedilir.
 
 ## Yol haritası
-- Faz 3b: Resmî tablolar (mevzuat metinleri doğrulanarak) ve hazır mevzuat paketi
+- Faz 3b: Kalan resmî tablolar (KAAY, İnsani Tüketim Amaçlı Sular, Düzenli Depolama, AAT Teknik Usuller, Atık Yönetimi)
 - Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi
 - Faz 4: Mevzuat güncellik takibi (GitHub Actions + Resmî Gazete)
 - Faz 5: Asistan (Claude uygulamasına paylaşım), rapor şablonları, çevrimdışı taslak

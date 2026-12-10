@@ -1,0 +1,94 @@
+[
+ {
+  "id": "skky-iut-1.a",
+  "title": "Tablo 1.a: Endüstriyel Nitelikli Atıksular İçin Numune Alma Sıklığı (Debiye Göre)",
+  "group": "atiksu",
+  "kind": "genel",
+  "source": {
+   "mevzuat": "SKKY İdari Usuller Tebliği",
+   "tablo": "Tablo 1.a",
+   "rg": "son değişiklik: 16/12/2022-32045",
+   "not": "mevzuat.gov.tr 9.5.13481 · Düzeltme: Başlık, belgedeki “Tablo-1 / 1.a” ayrımına göre yazıldı."
+  },
+  "columns": [
+   "Debi (m³/gün)",
+   "Endüstriyel atıksular için iç izlemeye esas numune alma sıklığı**",
+   "Çevre, Şehircilik ve İklim Değişikliği İl Müdürlüğü tarafından denetime esas asgari numune alma sıklığı"
+  ],
+  "rows": [
+   [
+    "≤ 50",
+    "Dört ayda bir",
+    "Yılda bir"
+   ],
+   [
+    "51-200",
+    "İki ayda bir",
+    "Altı ayda bir"
+   ],
+   [
+    "201-1000",
+    "Ayda bir",
+    "Dört ayda bir"
+   ],
+   [
+    "1001-10000",
+    "On beş günde bir",
+    "Üç ayda bir"
+   ],
+   [
+    ">10000",
+    "Haftada iki",
+    "İki ayda bir"
+   ]
+  ],
+  "notes": [
+   "*- Evsel nitelikli atıksuyu olan endüstriyel tesislerde bu tablo kullanılacaktır.",
+   "**- Eğer ilk yıl boyunca üç ardışık numune analiz sonuçlarının deşarj standartlarına uyulduğu gösterilebilirse, izleyen yıllarda ilgili sektör tablosunda yer alan pH, KOİ, BOİ, Yağ-Gres, AKM parametreleri dışındaki diğer parametrelere Çevre, Şehircilik ve İklim Değişikliği İl Müdürlüğünü yazıyla bilgilendirmek kaydıyla yılda bir kez bakılması yeterlidir. Eğer parametrelerden biri deşarj standartlarına uymazsa takip eden yıl içinde tabloya göre numune alınmalıdır."
+  ],
+  "verified": "2026-12-10"
+ },
+ {
+  "id": "skky-iut-1.b",
+  "title": "Tablo 1.b: Kentsel–Evsel Nitelikli Atıksular İçin Numune Alma Sıklığı",
+  "group": "atiksu",
+  "kind": "genel",
+  "source": {
+   "mevzuat": "SKKY İdari Usuller Tebliği",
+   "tablo": "Tablo 1.b",
+   "rg": "son değişiklik: 16/12/2022-32045",
+   "not": "mevzuat.gov.tr 9.5.13481 · Düzeltme: Başlık, belgedeki “Tablo-1 / 1.b” ayrımına göre yazıldı."
+  },
+  "columns": [
+   "Kentsel-Evsel Debi E.N. (Eşdeğer Nüfus)",
+   "Kentsel-Evsel atıksular için iç izlemeye esas numune alma sıklığı",
+   "Çevre, Şehircilik ve İklim Değişikliği İl Müdürlüğü tarafından denetime esas asgari numune alma sıklığı"
+  ],
+  "rows": [
+   [
+    "2000-9999",
+    "Ayda bir***",
+    "Yılda bir"
+   ],
+   [
+    "10000-49999",
+    "Ayda bir",
+    "Üç ayda bir"
+   ],
+   [
+    "50000-99999",
+    "On beş günde bir",
+    "İki ayda bir"
+   ],
+   [
+    "≥100000",
+    "Haftada iki",
+    "Ayda bir"
+   ]
+  ],
+  "notes": [
+   "***- Eğer ilk yıl boyunca deşarj standartlarına uyulduğu gösterilebilirse, izleyen yıllarda dört örnek; eğer dört örnekten birisi deşarj standartlarına uymazsa, takip eden yıl içinde 12 örnek alınmalıdır."
+  ],
+  "verified": "2026-12-10"
+ }
+]
