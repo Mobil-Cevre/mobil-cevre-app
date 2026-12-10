@@ -37,14 +37,12 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 
 ## Faz 5 (tamamlandı): Asistan
 - Şablonlar: serbest soru, belge özeti, mevzuat özeti, hesap raporu, deşarj uygunluk.
-- Ekler: kütüphanedeki belgeler (PDF dosyanın kendisiyle, diğerleri çıkarılmış metinle) ve kayıtlı hesaplar.
-- İnternet yokken istekler kuyrukta bekler; uygulama çevrimiçi açıldığında Claude API'ye gönderilir. Devam soruları önceki konuşmayla gider.
+- "Claude uygulamasında sor": soru, şablon talimatı, kısa kurallar ve ekler (belgenin kendisi, kayıtlı hesap raporu) Android paylaş menüsüyle Claude uygulamasına aktarılır; cevap kullanıcının Claude Pro hesabından gelir. API anahtarı kullanılmaz.
+- Cevap yapıştırılıp uygulamada saklanabilir (PDF, paylaşım).
 - Çevrimdışı taslak: yapay zekâ kullanmadan belge yapısından (madde ve tablo başlıkları, RG tarihi) ve kayıtlı hesaplardan rapor taslağı.
-- Sistem talimatı `skill/cevre-muhendisligi-asistani` dosyalarından derlenir (scripts/build.mjs).
-- API anahtarı yalnızca telefondaki IndexedDB'de durur; depoya girmez.
 
 ## Yedekleme
-- Ayarlar → Yedekleme: belgeler, orijinal dosyalar, kayıtlı hesaplar, kendi tablolar, asistan geçmişi ve ayarlar tek `.cevreyedek` dosyasına yazılır (API anahtarı yalnızca istenirse).
+- Ayarlar → Yedekleme: belgeler, orijinal dosyalar, kayıtlı hesaplar, kendi tablolar, asistan geçmişi ve ayarlar tek `.cevreyedek` dosyasına yazılır.
 - Geri yükleme: "Birleştir" veya "Tamamen değiştir". Eksik/yarım inmiş yedek hiçbir veriyi değiştirmeden reddedilir.
 
 ## Yol haritası

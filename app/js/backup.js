@@ -97,7 +97,6 @@ export async function backupCard(el, toast) {
     <p class="small">Belgeler, orijinal dosyalar, kayıtlı hesaplar, kendi tabloların, asistan geçmişi ve ayarlar tek dosyaya yazılır. Dosyayı Google Drive'a veya bilgisayarına kaydet. Telefon değişirse ya da veriler silinirse buradan geri yüklersin.</p>
     <p class="small">Son yedek: <b>${last ? new Date(last).toLocaleString('tr-TR') + (days >= 30 ? ' ⚠️ ' + days + ' gün önce' : '') : '⚠️ hiç alınmadı'}</b></p>
     <label class="small" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="bkFiles" checked> Orijinal dosyaları da ekle (PDF, görsel…)</label>
-    <label class="small" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="bkKey"> Claude API anahtarını da ekle <span class="muted">(önerilmez)</span></label>
     <div class="row" style="margin-top:8px">
       <button class="btn primary" id="bkMake">💾 Yedek al</button>
       <button class="btn" id="bkRestore">📥 Yedekten geri yükle</button>
@@ -107,8 +106,7 @@ export async function backupCard(el, toast) {
   const info = el.querySelector('#bkInfo');
 
   el.querySelector('#bkMake').addEventListener('click', async () => {
-    const withKey = el.querySelector('#bkKey').checked;
-    if (withKey && !confirm('Anahtar yedek dosyasına açık metin olarak yazılır. Dosyayı kimseyle paylaşma. Devam edilsin mi?')) return;
+    const withKey = false;
     info.textContent = 'Yedek hazırlanıyor…';
     try {
       const { blob, name, manifest } = await makeBackup({ withFiles: el.querySelector('#bkFiles').checked, withKey });
@@ -161,7 +159,7 @@ export async function backupCard(el, toast) {
       Tarih: ${new Date(manifest.createdAt).toLocaleString('tr-TR')}<br>
       ${manifest.counts.docs} belge, ${manifest.counts.files} dosya${manifest.withKey ? ', API anahtarı' : ''}</p>
       <label class="pick"><input type="radio" name="mode" value="merge" checked> <span><b>Birleştir</b><br><span class="small muted">Telefondaki veriler kalır; yedekteki kayıtlar eklenir, aynı olanların üzerine yazılır.</span></span></label>
-      <label class="pick"><input type="radio" name="mode" value="replace"> <span><b>Tamamen değiştir</b><br><span class="small muted">Telefondaki tüm belge ve kayıtlar silinir, yerine yedek gelir. API anahtarın korunur.</span></span></label>
+      <label class="pick"><input type="radio" name="mode" value="replace"> <span><b>Tamamen değiştir</b><br><span class="small muted">Telefondaki tüm belge ve kayıtlar silinir, yerine yedek gelir.</span></span></label>
       <p class="small" id="rsProg"></p>
       <div class="row" style="justify-content:flex-end"><button class="btn" id="rsNo">Vazgeç</button><button class="btn primary" id="rsOk">Geri yükle</button></div>`;
     document.body.appendChild(dlg);

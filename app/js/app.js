@@ -3,7 +3,7 @@ import { processDoc, kindOf, openPdf, renderPdfPage } from './extract.js';
 import { viewCalcList, viewCalc } from './calcview.js';
 import { fetchUpdates, homeBanner, viewUpdates, docUpdates } from './updates.js';
 import { viewTables, viewTable, loadTables, searchTables } from './tables.js';
-import { viewAssistant, processQueue, settingsCard } from './assistant.js';
+import { viewAssistant } from './assistant.js';
 import { backupCard } from './backup.js';
 import { buildIndex, addDoc, removeDoc, search, highlight, esc, norm, findRanges } from './search.js';
 
@@ -512,13 +512,11 @@ async function viewSettings() {
       <p class="small">Resmî Gazete her sabah otomatik taranır; takip listesindeki mevzuatta değişiklik olursa ana sayfada uyarı görürsün.</p>
       <a class="btn" href="#/guncellemeler?tumu=1">Güncellemeleri gör</a>
     </div>
-    <div class="card" id="aiCard"></div>
     <div class="card"><h3>📲 Uygulama</h3>
       <p class="small">Sürüm: <code id="ver">…</code></p>
       <button class="btn" id="checkUpd">Güncelleme kontrol et</button>
     </div>
     <div class="card" id="bkCard"></div>`;
-  settingsCard($('#aiCard'), toast);
   backupCard($('#bkCard'), toast);
   $('#persist')?.addEventListener('click', async () => {
     const ok = await navigator.storage.persist();
@@ -591,7 +589,6 @@ function netBadge() {
 }
 window.addEventListener('online', () => {
   netBadge();
-  processQueue({ toast }); // çevrimdışıyken kuyruğa eklenen soruları gönder
   fetchUpdates().then(() => !parseHash().parts.length && homeBanner($('#updates'), docs));
 });
 window.addEventListener('offline', netBadge);
@@ -604,7 +601,7 @@ async function init() {
   docs = all.map(summary);
   route();
   fetchUpdates().then(() => !parseHash().parts.length && $('#updates') && homeBanner($('#updates'), docs));
-  processQueue({ toast });
+  db.setMeta('aiKey', '').catch(() => {}); // eski sürümden kalan API anahtarını telefondan sil
   // yarım kalan işlemleri sürdür
   for (const d of all) if (d.status === 'processing') enqueue(d.id);
 

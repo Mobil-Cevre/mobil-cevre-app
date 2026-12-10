@@ -10,7 +10,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.19.0",
     "@tesseract.js-data/tur": "^1.0.0",
     "mammoth": "^1.13.1",
     "minisearch": "^7.2.0",
@@ -19,8 +18,5 @@
     "tesseract.js-core": "^5.1.1"
   },
   "private": true,
-  "type": "module",
-  "devDependencies": {
-    "esbuild": "^0.28.2"
-  }
+  "type": "module"
 }
