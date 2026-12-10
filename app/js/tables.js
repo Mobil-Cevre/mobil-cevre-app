@@ -20,8 +20,14 @@ export async function loadTables() {
     try {
       const idx = await (await fetch('data/tables/index.json')).json();
       builtinCache = (
-        await Promise.all(idx.map(async (f) => ({ ...(await (await fetch('data/tables/' + f)).json()), builtin: true })))
-      ).filter(Boolean);
+        await Promise.all(
+          idx.map(async (f) => {
+            const d = await (await fetch('data/tables/' + f)).json();
+            // Bir dosyada tek tablo ya da tablo dizisi olabilir (ör. bir yönetmeliğin tüm ek tabloları)
+            return (Array.isArray(d) ? d : [d]).map((t) => ({ ...t, builtin: true }));
+          })
+        )
+      ).flat();
     } catch (e) {
       console.warn('Yerleşik tablolar yüklenemedi', e);
       builtinCache = [];
@@ -63,7 +69,7 @@ function splitLine(line, sep) {
 // "1.234,5" / "0,6" / "≤ 125" / "6-9" → sayı (aralıklarda üst değer) ya da NaN
 export function cellNum(s) {
   if (s == null) return NaN;
-  let t = String(s).replace(/\s/g, '').replace(/^[<≤≦]=?/, '');
+  let t = String(s).replace(/\s/g, '').replace(/^[<≤≦]=?/, '').replace(/\*+$/, ''); // "100*": dipnot işareti
   if (/^\d+([.,]\d+)?[-–]\d+([.,]\d+)?$/.test(t)) t = t.split(/[-–]/)[1];
   t = /,/.test(t) ? t.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.') : t;
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
@@ -81,7 +87,7 @@ export function matchLimitRows(table, colIdx) {
   const out = {};
   for (const p of LIMIT_PARAMS) {
     const row = table.rows.find((r) => {
-      const n = norm(String(r[0] || '')).replace(/[()₅\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+      const n = norm(String(r[0] || '')).replace(/[(),₅\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
       return p.names.some((nm) => n === nm || n.startsWith(nm + ' ') || n.startsWith(norm(nm) + ' '));
     });
     if (row) {
@@ -256,6 +262,17 @@ function tableDialog(t, toast) {
   dlg.showModal();
 }
 
+// Seçim listesi: kaynağa (mevzuat / kendi tablolarım) göre gruplanmış seçenekler
+function optGroups(tables) {
+  const groups = new Map();
+  tables.forEach((t, i) => {
+    const g = t.builtin ? t.source?.mevzuat || 'Resmî tablolar' : 'Kendi tablolarım';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(`<option value="${i}">${esc(t.title)}</option>`);
+  });
+  return [...groups].map(([g, o]) => `<optgroup label="${esc(g)}">${o.join('')}</optgroup>`).join('');
+}
+
 // Deşarj hesabı için: limit tablosundan değer seçme diyaloğu. onApply({KOI: 125, ...})
 export async function pickLimits(onApply, toast) {
   const tables = (await loadTables()).filter((t) => t.kind === 'limit');
@@ -263,7 +280,7 @@ export async function pickLimits(onApply, toast) {
   const dlg = document.createElement('dialog');
   dlg.innerHTML = `
     <h3 style="margin-top:0">📊 Limitleri tablodan al</h3>
-    <label class="f">Tablo <select name="t">${tables.map((t, i) => `<option value="${i}">${esc(t.title)}</option>`).join('')}</select></label>
+    <label class="f">Tablo <select name="t">${optGroups(tables)}</select></label>
     <label class="f">Sütun <select name="c"></select></label>
     <div id="pv"></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px">
@@ -286,7 +303,9 @@ export async function pickLimits(onApply, toast) {
       const m = matched[p.key];
       return `<tr><td>${p.key}</td><td>${m ? esc(m.label) : '<span class="muted">bulunamadı</span>'}</td><td class="num">${m ? esc(String(m.raw)) : '—'}</td></tr>`;
     }).join('');
-    dlg.querySelector('#pv').innerHTML = `<table class="rtab"><tr><th>Hesap</th><th>Tablodaki satır</th><th>Değer</th></tr>${rows}</table><p class="muted small">Sayı olmayan değerler (ör. "—") aktarılmaz.</p>`;
+    const starred = Object.values(matched).some((m) => /\*/.test(String(m.raw) + m.label));
+    const notes = starred && t.notes?.length ? `<div class="notes small">${t.notes.map((n) => `<p>${esc(n)}</p>`).join('')}</div>` : '';
+    dlg.querySelector('#pv').innerHTML = `<table class="rtab"><tr><th>Hesap</th><th>Tablodaki satır</th><th>Değer</th></tr>${rows}</table>${notes}<p class="muted small">Tabloda bulunmayan ya da sayı olmayan değerler (ör. "—") 0 yapılır, yani o parametre kontrol edilmez.</p>`;
   };
   selT.addEventListener('change', fillCols);
   selC.addEventListener('change', preview);
@@ -296,7 +315,8 @@ export async function pickLimits(onApply, toast) {
     if (!b) return;
     if (b.value === 'ok') {
       const vals = {};
-      for (const [k, m] of Object.entries(matched)) if (isFinite(m.value)) vals[k] = m.value;
+      // Önceki tablodan kalan değer karışmasın: eşleşmeyenler 0 (= kontrol yok)
+      for (const p of LIMIT_PARAMS) vals[p.key] = isFinite(matched[p.key]?.value) ? matched[p.key].value : 0;
       const t = tables[+selT.value];
       onApply(vals, `${t.title} – ${t.columns[+selC.value]}`);
     }

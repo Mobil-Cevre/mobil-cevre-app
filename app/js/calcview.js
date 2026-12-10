@@ -194,7 +194,7 @@ export async function viewCalc(view, setTitle, id, q, toast) {
         if (el) el.value = showNum(val);
       }
       run();
-      toast(`${Object.keys(lim).length} limit aktarıldı: ${src}`, 3500);
+      toast(`${Object.values(lim).filter((v) => v > 0).length} limit aktarıldı: ${src}`, 3500);
     }, toast)
   );
   run();

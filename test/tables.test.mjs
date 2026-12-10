@@ -36,3 +36,12 @@ assert.ok(Number.isNaN(m.AKM.value));
 assert.equal(matchLimitRows(t, 2).TN.value, 4.5);
 assert.equal(m.TP, undefined);
 console.log('Tablo testleri geçti.');
+
+// Resmî tablolardaki biçimler: dipnot işaretli değer, virgüllü parametre adı
+assert.equal(cellNum('100*'), 100);
+assert.equal(cellNum('6-9'), 9);
+{
+  const m = matchLimitRows({ rows: [['Kimyasal Oksijen İhtiyacı, KOI', 'mg/L', '300'], ['Toplam azot (N)*', 'mg/L', '100*']] }, 2);
+  assert.equal(m.KOI.value, 300);
+  assert.equal(m.TN.value, 100);
+}
