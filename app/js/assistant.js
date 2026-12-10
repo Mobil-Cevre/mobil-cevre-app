@@ -242,6 +242,68 @@ async function sendOne(item, q, key, modelId) {
   }
 }
 
+// ---------------- Claude uygulamasına gönder (Pro hesabıyla, API'siz) ----------------
+// Android paylaş menüsüyle soru + şablon talimatı + ekler Claude uygulamasına aktarılır.
+// Cevap uygulamaya otomatik dönmez; kullanıcı yapıştırıp kaydedebilir.
+const APP_RULES = `Ben Türkiye'de çalışan bir çevre mühendisiyim. Kurallar:
+- Mevzuata tam adı ve madde/tablo numarasıyla atıf yap; eklediğim belgeye dayan.
+- Bir değerin hâlâ yürürlükte olduğundan emin değilsen söyle, mevzuat.gov.tr / Resmî Gazete'den doğrulanmasını öner.
+- Sayısal mevzuat limitini yalnızca belgede görüyorsan ya da kesin biliyorsan ver; literatür değerini "literatür/tipik değer" diye etiketle.
+- Hesaplarda formül, semboller ve birimler, kabuller, yerine koyma ve sonuç; birim kontrolü yap.
+- Varsayımları "⚠️ Kabul:" diye işaretle.`;
+
+const TEXT_LIMIT = 60000;
+
+async function shareToClaudeApp(item, toast) {
+  const t = tpl(item.template);
+  const parts = [APP_RULES];
+  if (t.instr) parts.push(`Görev (${t.name}): ${t.instr}`);
+  if (item.prompt) parts.push(item.prompt);
+  const files = [];
+  const docTexts = [];
+  const hist = await db.getMeta('calcHistory', []);
+  for (const a of item.attachments || []) {
+    if (a.type === 'calc') {
+      const m = calcMarkdown(hist.find((h) => h.id === a.id) || {});
+      if (m) parts.push(`--- Kayıtlı hesap: ${m.title} ---\n${m.md}`);
+      continue;
+    }
+    const doc = await db.getDoc(a.id);
+    if (!doc) continue;
+    const blob = await db.getFile(a.id);
+    if (blob) files.push(new File([blob], doc.fileName || doc.title, { type: blob.type || doc.mime || 'application/octet-stream' }));
+    const txt = (doc.pages || []).map(pageText).join('\n\n').trim();
+    if (txt) docTexts.push(`--- Belge: ${doc.title} ---\n${txt}`);
+  }
+  if (files.length) parts.push(`Ekli belge(ler): ${files.map((f) => f.name).join(', ')}`);
+  const text = parts.join('\n\n');
+
+  // Paylaşım sırasında metin kaybolabilir diye panoya da kopyalanır.
+  try {
+    await navigator.clipboard?.writeText(text);
+  } catch {}
+  if (navigator.share) {
+    const withFiles = files.length && navigator.canShare?.({ files, text });
+    let payload;
+    if (withFiles) payload = { text, files };
+    else {
+      // Dosya paylaşılamıyorsa belge metni yazının içine eklenir.
+      let full = [text, ...docTexts].join('\n\n');
+      if (full.length > TEXT_LIMIT) full = full.slice(0, TEXT_LIMIT) + '\n\n[… belge metni uzunluk nedeniyle kısaltıldı]';
+      payload = { text: full };
+    }
+    try {
+      await navigator.share(payload);
+      toast('Paylaş menüsünden Claude\'u seç. Metin panoya da kopyalandı.', 4000);
+      return true;
+    } catch (e) {
+      if (e.name === 'AbortError') return false;
+    }
+  }
+  toast('Paylaşım desteklenmiyor; soru panoya kopyalandı. Claude uygulamasına yapıştır.', 4500);
+  return true;
+}
+
 // ---------------- çevrimdışı taslaklar (yapay zekâ kullanılmaz) ----------------
 const MADDE_RE = /^\s*(MADDE|Madde)\s+(\d+[A-Za-zÇĞİÖŞÜçğıöşü/]*)\s*[-–—]\s*(.{0,90})/;
 async function docOutline(docId) {
@@ -326,6 +388,7 @@ const STATUS = {
   tamam: ['✅', 'Cevaplandı'],
   hata: ['⚠️', 'Hata'],
   taslak: ['📄', 'Çevrimdışı taslak'],
+  harici: ['📱', 'Claude uygulamasında soruldu'],
 };
 
 let draft = { template: 'serbest', prompt: '', attachments: [], parent: null };
@@ -358,13 +421,17 @@ function itemCard(it, open) {
   const body =
     it.status === 'tamam' || it.status === 'taslak'
       ? `<div class="md">${mdToHtml(it.answer)}</div>`
+      : it.status === 'harici'
+        ? `<p class="small muted">Cevabı Claude uygulamasından kopyalayıp buraya yapıştırırsan uygulamada saklanır (PDF, paylaşım, arama için).</p>
+           <textarea class="input" rows="5" data-paste placeholder="Claude'un cevabını yapıştır…"></textarea>
+           <div class="row" style="margin-top:6px"><button class="btn small primary" data-act="saveAns">💾 Cevabı kaydet</button></div>`
       : it.status === 'gonderiliyor'
         ? `<div class="md live">${it.partial ? mdToHtml(it.partial) : '<p class="muted">Claude düşünüyor…</p>'}</div>`
         : it.status === 'hata'
           ? `<p class="err">${esc(it.error || '')}</p>${it.partial ? `<details><summary>Yarım kalan cevap</summary><div class="md">${mdToHtml(it.partial)}</div></details>` : ''}`
           : `<p class="small muted">${navigator.onLine ? 'Sırası gelince gönderilecek.' : 'İnternet gelince otomatik gönderilecek.'}${it.error ? ' ' + esc(it.error) : ''}</p>`;
   const meta = [
-    it.servedBy ? MODELS.find((m) => m.id === it.servedBy)?.name || it.servedBy : '',
+    it.servedBy ? MODELS.find((m) => m.id === it.servedBy)?.name || (it.servedBy === 'app' ? 'Claude uygulaması (Pro)' : it.servedBy) : '',
     it.usage ? `${it.usage.in.toLocaleString('tr-TR')} + ${it.usage.out.toLocaleString('tr-TR')} token ≈ $${it.usage.cost.toFixed(3)}` : '',
   ].filter(Boolean).join(' · ');
   return `<div class="card aiitem" data-item="${it.id}">
@@ -381,6 +448,7 @@ function itemCard(it, open) {
       ${it.status === 'tamam' ? `<button class="btn small" data-act="follow">↪️ Devam sorusu</button>` : ''}
       ${it.status === 'taslak' || it.status === 'hata' ? `<button class="btn small primary" data-act="send">🤖 Claude'a gönder</button>` : ''}
       ${it.status === 'bekliyor' ? `<button class="btn small" data-act="draftOf">📄 Taslak çıkar</button>` : ''}
+      ${['bekliyor', 'hata', 'taslak', 'harici'].includes(it.status) ? `<button class="btn small" data-act="appShare">📱 ${it.status === 'harici' ? 'Tekrar paylaş' : 'Claude uygulamasında sor'}</button>` : ''}
       ${it.status !== 'gonderiliyor' ? `<button class="btn small danger" data-act="del">🗑️</button>` : ''}
     </div></details></div>`;
 }
@@ -397,7 +465,7 @@ export async function viewAssistant(view, setTitle, q, toast) {
   const mName = MODELS.find((m) => m.id === model)?.name || model;
 
   view.innerHTML = `
-    ${!key ? `<a class="card banner" href="#/ayarlar"><b>🔑 Claude API anahtarı girilmemiş.</b><br><span class="small">Sorular kuyrukta bekler, çevrimdışı taslaklar çalışır. Göndermek için Ayarlar'dan anahtarı ekle.</span></a>` : ''}
+    ${!key ? `<a class="card banner" href="#/ayarlar"><b>🔑 Claude API anahtarı girilmemiş.</b><br><span class="small">📱 Claude uygulamasında sor düğmesiyle Pro hesabından sorabilirsin. API ile göndermek için Ayarlar'dan anahtar ekle; o zamana kadar sorular kuyrukta bekler.</span></a>` : ''}
     <div class="card">
       <div class="row" style="gap:6px">${TEMPLATES.map((x) => `<button class="chip ${x.id === draft.template ? 'on' : ''}" data-tpl="${x.id}">${x.ic} ${x.name}</button>`).join('')}</div>
       ${parent ? `<p class="small" style="margin:8px 0 0">↪️ Devam sorusu: <b>${esc((parent.prompt || tpl(parent.template).name).slice(0, 60))}</b> <button class="btn small" id="noParent">✕</button></p>` : ''}
@@ -408,10 +476,12 @@ export async function viewAssistant(view, setTitle, q, toast) {
         <button class="btn small" id="addCalc">🧮 Kayıtlı hesap ekle</button>
       </div>
       <div class="row" style="gap:6px;margin-top:10px">
-        <button class="btn primary" id="aiSend">${navigator.onLine && key ? '🤖 Claude\'a gönder' : '⏳ Kuyruğa ekle'}</button>
+        ${key ? '' : '<button class="btn primary" id="aiApp" title="Pro hesabınla, API anahtarı olmadan">📱 Claude uygulamasında sor</button>'}
+        <button class="btn ${key ? 'primary' : ''}" id="aiSend">${navigator.onLine && key ? '🤖 Claude\'a gönder' : '⏳ Kuyruğa ekle'}</button>
+        ${key ? '<button class="btn" id="aiApp" title="Pro hesabınla, API anahtarı olmadan">📱 Claude uygulamasında sor</button>' : ''}
         <button class="btn" id="aiDraft" title="İnternet ve yapay zekâ olmadan">📄 Çevrimdışı taslak</button>
       </div>
-      <p class="small muted" style="margin:8px 0 0">Model: ${esc(mName)}${waiting ? ` · Kuyrukta ${waiting} istek` : ''}. Ekler Claude'a gönderilir; anahtar yalnızca bu telefonda.</p>
+      <p class="small muted" style="margin:8px 0 0">Model: ${esc(mName)}${waiting ? ` · Kuyrukta ${waiting} istek` : ''}. API anahtarın yoksa 📱 ile Pro hesabından sorabilirsin.</p>
     </div>
     <div id="aiList">${queue.length ? queue.map((it, i) => itemCard(it, i === 0 || it.id === q.ac)).join('') : '<p class="muted" style="text-align:center">Henüz istek yok.</p>'}</div>`;
 
@@ -487,6 +557,15 @@ export async function viewAssistant(view, setTitle, q, toast) {
     await rerender();
     processQueue({ toast });
   });
+  view.querySelector('#aiApp').addEventListener('click', async () => {
+    const err = validate();
+    if (err) return toast(err);
+    const it = newItem('harici');
+    if (!(await shareToClaudeApp(it, toast))) return;
+    await setQueue([it, ...(await getQueue())]);
+    reset();
+    rerender();
+  });
   view.querySelector('#aiDraft').addEventListener('click', async () => {
     const err = validate();
     if (err) return toast(err);
@@ -541,6 +620,21 @@ export async function viewAssistant(view, setTitle, q, toast) {
         d.answer = await offlineDraft(d);
         d.doneAt = Date.now();
         await setQueue([d, ...qq]);
+        rerender();
+        break;
+      }
+      case 'appShare': {
+        if (!(await shareToClaudeApp(it, toast))) return;
+        if (it.status === 'taslak') await setQueue([{ ...it, id: uid(), status: 'harici', answer: undefined, createdAt: Date.now(), doneAt: undefined }, ...qq]);
+        else await updateItem(id, { status: 'harici', error: '', partial: undefined });
+        rerender();
+        break;
+      }
+      case 'saveAns': {
+        const v = b.closest('[data-item]').querySelector('[data-paste]').value.trim();
+        if (!v) return toast('Önce cevabı yapıştır');
+        await updateItem(id, { status: 'tamam', answer: v, servedBy: 'app', doneAt: Date.now() });
+        toast('Cevap kaydedildi');
         rerender();
         break;
       }
