@@ -13,6 +13,7 @@ app/data/tables/*.json biçimine elle/yarı otomatik dönüştürülür.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -22,19 +23,25 @@ def clean(s):
     return " ".join((s or "").replace("\xa0", " ").split())
 
 
+NOTE_RE = re.compile(r"^(\(\*+\)|\*+|\(?[a-zçğıöşü]\)\s|not\s*[:\-]|açıklama\s*:)", re.I)
+
+
 def docx_tables(path):
     import docx  # python-docx
 
     d = docx.Document(path)
     body = d.element.body
     out = []
-    last_text = ""
+    recent = []  # önceki tablodan bu yana gelen paragraflar
     for child in body.iterchildren():
         tag = child.tag.split("}")[-1]
         if tag == "p":
             t = clean("".join(n.text or "" for n in child.iter() if n.tag.endswith("}t")))
             if t:
-                last_text = t
+                recent = (recent + [t])[-6:]
+                # Tablonun hemen altındaki dipnotlar: "(*) ...", "* ...", "(a) ...", "Not: ..."
+                if out and len(recent) <= 3 and NOTE_RE.match(t) and not any(re.search(r"\btablo\s*\d", x, re.I) for x in recent[:-1]):
+                    out[-1].setdefault("notlar", []).append(t)
         elif tag == "tbl":
             tbl = docx.table.Table(child, d)
             rows = []
@@ -48,8 +55,17 @@ def docx_tables(path):
                     prev = c._tc
                     cells.append(clean(c.text))
                 rows.append(cells)
-            out.append({"no": len(out) + 1, "baslik_tahmini": last_text[:200], "rows": rows})
+            out.append({"no": len(out) + 1, "baslik_tahmini": docx_title(recent)[:240], "rows": rows})
+            recent = []
     return out
+
+
+def docx_title(recent):
+    # Başlık birkaç satıra bölünmüş olabilir: son "Tablo ..." satırından sonuna kadar birleştir.
+    for i in range(len(recent) - 1, -1, -1):
+        if re.search(r"\btablo\b", recent[i], re.I) and len(recent) - i <= 3:
+            return " ".join(recent[i:])
+    return recent[-1] if recent else ""
 
 
 def pdf_tables(path):
@@ -70,7 +86,8 @@ def html_tables(path):
     from html.parser import HTMLParser
 
     raw = open(path, "rb").read()
-    for enc in ("utf-8", "windows-1254", "iso-8859-9"):
+    encs = ("utf-16",) if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else ()
+    for enc in encs + ("utf-8", "windows-1254", "iso-8859-9"):
         try:
             text = raw.decode(enc)
             break
@@ -119,6 +136,13 @@ def to_docx(path, tmp):
     return os.path.join(tmp, base)
 
 
+def looks_html(path):
+    head = open(path, "rb").read(2048)
+    if head[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        head = head.decode("utf-16", "ignore").encode()
+    return b"<html" in head.lower() or b"<!doctype html" in head.lower()
+
+
 def main():
     if len(sys.argv) != 3:
         print(__doc__)
@@ -129,7 +153,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         if ext == ".pdf":
             tables = pdf_tables(src)
-        elif ext in (".htm", ".html"):
+        elif ext in (".htm", ".html") or looks_html(src):  # mevzuat.gov.tr bazı .doc dosyalarını HTML olarak verir
             tables = html_tables(src)
         else:
             p = src if ext == ".docx" else to_docx(src, tmp)  # .doc, .htm, .rtf, .odt
@@ -146,6 +170,8 @@ def main():
                 f.write("| " + " | ".join(c.replace("|", "/") for c in r) + " |\n")
                 if j == 0:
                     f.write("|" + "---|" * w + "\n")
+            for n in t.get("notlar", []):
+                f.write(f"\n> {n}\n")
             f.write("\n")
     print(f"{len(tables)} tablo çıkarıldı → {outdir}")
 
