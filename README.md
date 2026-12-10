@@ -49,7 +49,7 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 - Faz 3b: Resmî tablolar (mevzuat metinleri doğrulanarak) ve hazır mevzuat paketi
 - Faz 3: Yönetmelik tabloları ve hazır mevzuat paketi
 - Faz 4: Mevzuat güncellik takibi (GitHub Actions + Resmî Gazete)
-- Faz 5: Asistan (çevrimdışı kuyruk + Claude API), rapor şablonları
+- Faz 5: Asistan (Claude uygulamasına paylaşım), rapor şablonları, çevrimdışı taslak
 
 ## Geliştirme
 ```
