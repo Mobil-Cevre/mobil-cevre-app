@@ -1,6 +1,30 @@
 {
  "items": [
   {
+   "tarih": "2026-12-11",
+   "baslik": "Mersin İli, Toroslar İlçesi Resulköy Mahallesi Sınırları İçerisinde Bulunan Bazı Taşınmazların, “Mersin-Tarsus Projesi (Pamukluk)” Kapsamında Bulunan Mersin Pamukluk Barajı İçmesuyu İsale Hattının Gerçekleştirilmesi Amacıyla Mersin Su ve Kanalizasyon İdaresi Genel Müdürlüğü Tarafından Acele Kamulaştırılması Hakkında Karar (Karar Sayısı: 12114)",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261211-3.pdf",
+   "tur": "Karar",
+   "mukerrer": false,
+   "seviye": "ilgili",
+   "kelimeler": [
+    "icmesuyu",
+    "kanalizasyon",
+    "su ve kanalizasyon"
+   ]
+  },
+  {
+   "tarih": "2026-12-11",
+   "baslik": "Gemilerden Atık Alınması ve Atıkların Kontrolü Yönetmeliği Uyarınca Atık Alım Hizmetleri Kapsamında Uygulanacak Ücretler ve Esaslar Hakkında Tebliğ",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261211-12.htm",
+   "tur": "Yönetmelik",
+   "mukerrer": false,
+   "seviye": "ilgili",
+   "kelimeler": [
+    "atik"
+   ]
+  },
+  {
    "tarih": "2026-12-03",
    "baslik": "Atıkların Karayolunda Taşınmasına İlişkin Tebliğde Değişiklik Yapılmasına Dair Tebliğ",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261203-3.htm",
@@ -36,8 +60,8 @@
    ]
   }
  ],
- "sonTarih": "2026-12-10",
- "taramaZamani": "2026-12-10T05:51:33.845Z",
+ "sonTarih": "2026-12-11",
+ "taramaZamani": "2026-12-11T05:49:25.833Z",
  "takipListesi": [
   "Çevre Kanunu",
   "Su Kirliliği Kontrolü Yönetmeliği",
