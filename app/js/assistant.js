@@ -5,6 +5,7 @@ import { db, uid } from './db.js';
 import { esc, search } from './search.js';
 import { mdToHtml } from './md.js';
 import { calcMarkdown, savedCalcs } from './calcview.js';
+import { quickAnswer } from './quick.js';
 
 export const TEMPLATES = [
   { id: 'serbest', ic: '💬', name: 'Serbest soru', ph: 'Sorunu yaz… (ör. 25.000 kişilik yerleşim için atıksu arıtma tesisi seçeneklerini karşılaştır)' },
@@ -180,7 +181,9 @@ const STATUS = {
   harici: ['📱', 'Claude uygulamasında soruldu'],
   tamam: ['✅', 'Cevap kaydedildi'],
   taslak: ['📄', 'Çevrimdışı taslak'],
+  yerel: ['⚡', 'Uygulamanın cevabı'],
 };
+const QUICK = new Set(['serbest', 'desarj']); // "Hemen cevapla" bu şablonlarda
 // Eski sürümdeki (API'li) durumlar: bekliyor / gönderiliyor / hata → henüz sorulmadı
 const normStatus = (s) => (STATUS[s] ? s : 'hazir');
 
@@ -214,12 +217,12 @@ function itemCard(it, open) {
   const t = tpl(it.template);
   const atts = (it.attachments || []).map((a) => `<span class="chip att">${a.type === 'calc' ? '🧮' : '📄'} ${esc(a.title)}</span>`).join(' ');
   const body =
-    status === 'tamam' || status === 'taslak'
+    status === 'tamam' || status === 'taslak' || status === 'yerel'
       ? `<div class="md">${mdToHtml(it.answer)}</div>`
       : status === 'harici'
-        ? `<p class="small muted">Cevabı Claude uygulamasından kopyalayıp buraya yapıştırırsan uygulamada saklanır (PDF, paylaşım için).</p>
+        ? `<p class="small muted">Claude'un cevabını kopyalayıp <b>📋 Panodan yapıştır</b>'a bas. Ya da cevabı Claude'da paylaş menüsünden <b>Çevre Müh.</b> uygulamasına gönder; bu soruya kendiliğinden kaydedilir (uygulama ana ekrana yüklüyse).</p>
            <textarea class="input" rows="5" data-paste placeholder="Claude'un cevabını yapıştır…"></textarea>
-           <div class="row" style="margin-top:6px"><button class="btn small primary" data-act="saveAns">💾 Cevabı kaydet</button></div>`
+           <div class="row" style="margin-top:6px;gap:6px"><button class="btn small" data-act="pasteClip">📋 Panodan yapıştır</button><button class="btn small primary" data-act="saveAns">💾 Cevabı kaydet</button></div>`
         : `<p class="small muted">Bu istek henüz Claude'a sorulmadı.</p>`;
   return `<div class="card aiitem" data-item="${it.id}">
     <details ${open ? 'open' : ''}><summary>
@@ -230,21 +233,47 @@ function itemCard(it, open) {
     <div class="aibody">${body}</div>
     ${status === 'tamam' && it.servedBy === 'app' ? '<p class="small muted">Claude uygulaması (Pro)</p>' : ''}
     <div class="row" style="gap:6px;margin-top:8px">
-      ${status === 'tamam' || status === 'taslak' ? `<button class="btn small" data-act="copy">📋 Kopyala</button><button class="btn small" data-act="share">📤 Paylaş</button><button class="btn small" data-act="print">🖨️ PDF</button>` : ''}
-      ${status !== 'tamam' ? `<button class="btn small ${status === 'harici' ? '' : 'primary'}" data-act="appShare">📱 ${status === 'harici' ? 'Tekrar paylaş' : 'Claude uygulamasında sor'}</button>` : ''}
+      ${status === 'tamam' || status === 'taslak' || status === 'yerel' ? `<button class="btn small" data-act="copy">📋 Kopyala</button><button class="btn small" data-act="share">📤 Paylaş</button><button class="btn small" data-act="print">🖨️ PDF</button>` : ''}
+      ${status !== 'tamam' ? `<button class="btn small ${status === 'harici' ? '' : 'primary'}" data-act="appShare">📱 ${status === 'harici' ? 'Tekrar paylaş' : status === 'yerel' ? "Claude'a da sor" : 'Claude uygulamasında sor'}</button>` : ''}
       ${status === 'hazir' ? `<button class="btn small" data-act="draftOf">📄 Taslak çıkar</button>` : ''}
       <button class="btn small danger" data-act="del">🗑️</button>
     </div></details></div>`;
 }
 
+// ---------------- paylaşım hedefi: Claude uygulamasından gelen cevap ----------------
+// manifest share_target ile uygulama "./?title=…&text=…&url=…" adresiyle açılır; app.js bunu buraya verir.
+export async function receiveShared(params) {
+  // Başlık çoğu zaman yalnızca uygulama adıdır ("Claude"); metin yoksa kullanılır
+  const body = (params.get('text') || '').trim() || (params.get('title') || '').trim();
+  const url = (params.get('url') || '').trim();
+  const text = [body, url && !body.includes(url) ? url : ''].filter(Boolean).join('\n\n');
+  if (!text) return false;
+  await db.setMeta('aiInbox', { text, at: Date.now() });
+  return true;
+}
+
+function inboxCard(inbox, queue) {
+  const open = queue.filter((x) => normStatus(x.status) === 'harici');
+  return `<div class="card" id="inbox" style="border:2px solid var(--brand)">
+    <h3 style="margin-top:0">📥 Claude'dan gelen metin</h3>
+    <div class="md" style="max-height:220px;overflow:auto">${mdToHtml(inbox.text)}</div>
+    <label class="f" style="margin-top:8px">Hangi soruya ait?
+      <select class="input" id="inTarget">${open
+        .map((x, i) => `<option value="${x.id}" ${i === 0 ? 'selected' : ''}>${esc(tpl(x.template).name)} · ${fmtDate(x.createdAt)} · ${esc((x.prompt || '(yalnızca ek)').slice(0, 60))}</option>`)
+        .join('')}<option value="">Yeni kayıt olarak sakla</option></select></label>
+    <div class="row" style="gap:6px;margin-top:8px;justify-content:flex-end"><button class="btn small" id="inDrop">Vazgeç</button><button class="btn small primary" id="inSave">💾 Kaydet</button></div>
+  </div>`;
+}
+
 export async function viewAssistant(view, setTitle, q, toast) {
   setTitle('Asistan');
   const queue = await getQueue();
+  const inbox = await db.getMeta('aiInbox', null);
   const allDocs = (await db.allDocs()).filter((d) => d.status !== 'processing');
   const calcs = await savedCalcs();
   const t = tpl(draft.template);
 
-  view.innerHTML = `
+  view.innerHTML = `${inbox?.text ? inboxCard(inbox, queue) : ''}
     <div class="card">
       <div class="row" style="gap:6px">${TEMPLATES.map((x) => `<button class="chip ${x.id === draft.template ? 'on' : ''}" data-tpl="${x.id}">${x.ic} ${x.name}</button>`).join('')}</div>
       <textarea class="input" id="aiPrompt" rows="4" placeholder="${esc(t.ph)}" style="margin-top:8px">${esc(draft.prompt)}</textarea>
@@ -254,12 +283,26 @@ export async function viewAssistant(view, setTitle, q, toast) {
         <button class="btn small" id="addCalc">🧮 Kayıtlı hesap ekle</button>
       </div>
       <div class="row" style="gap:6px;margin-top:10px">
-        <button class="btn primary" id="aiApp">📱 Claude uygulamasında sor</button>
-        <button class="btn" id="aiDraft" title="İnternet ve yapay zekâ olmadan">📄 Çevrimdışı taslak</button>
+        ${QUICK.has(draft.template) ? '<button class="btn primary" id="aiQuick">⚡ Hemen cevapla</button>' : ''}
+        <button class="btn ${QUICK.has(draft.template) ? '' : 'primary'}" id="aiApp">📱 Claude'a sor</button>
+        ${QUICK.has(draft.template) ? '' : '<button class="btn" id="aiDraft" title="İnternet ve yapay zekâ olmadan">📄 Çevrimdışı taslak</button>'}
       </div>
-      <p class="small muted" style="margin:8px 0 0">Soru, şablon talimatı ve ekler paylaş menüsüyle Claude uygulamasına gider; cevap Pro hesabından gelir. Ekler Anthropic'e gönderilir.</p>
+      <p class="small muted" style="margin:8px 0 0">${QUICK.has(draft.template) ? '⚡ Hemen cevapla: uygulama, resmî tablolardan ve kütüphanendeki belgelerden kaynağıyla cevap verir (internet ve yapay zekâ yok). ' : ''}📱 Claude'a sor: soru ve ekler paylaş menüsüyle Claude uygulamasına gider (Pro hesabın; ekler Anthropic'e gönderilir).</p>
     </div>
     <div id="aiList">${queue.length ? queue.map((it, i) => itemCard(it, i === 0 || it.id === q.get?.('ac'))).join('') : '<p class="muted" style="text-align:center">Henüz istek yok.</p>'}</div>`;
+
+  view.querySelector('#inDrop')?.addEventListener('click', async () => {
+    await db.setMeta('aiInbox', null);
+    rerender();
+  });
+  view.querySelector('#inSave')?.addEventListener('click', async () => {
+    const target = view.querySelector('#inTarget').value;
+    if (target) await updateItem(target, { status: 'tamam', answer: inbox.text, servedBy: 'app', doneAt: Date.now() });
+    else await setQueue([{ id: uid(), createdAt: Date.now(), template: 'serbest', prompt: '(Claude uygulamasından paylaşılan metin)', attachments: [], status: 'tamam', answer: inbox.text, servedBy: 'app', doneAt: Date.now() }, ...(await getQueue())]);
+    await db.setMeta('aiInbox', null);
+    toast('Cevap kaydedildi');
+    rerender();
+  });
 
   const ta = view.querySelector('#aiPrompt');
   ta.addEventListener('input', () => (draft.prompt = ta.value));
@@ -327,7 +370,16 @@ export async function viewAssistant(view, setTitle, q, toast) {
     reset();
     rerender();
   });
-  view.querySelector('#aiDraft').addEventListener('click', async () => {
+  view.querySelector('#aiQuick')?.addEventListener('click', async () => {
+    if (!ta.value.trim()) return toast('Önce sorunu yaz');
+    const it = newItem('yerel');
+    it.answer = (await quickAnswer(it.prompt)).md;
+    it.doneAt = Date.now();
+    await setQueue([it, ...(await getQueue())]);
+    reset();
+    rerender();
+  });
+  view.querySelector('#aiDraft')?.addEventListener('click', async () => {
     const err = validate();
     if (err) return toast(err);
     const it = newItem('taslak');
@@ -366,9 +418,20 @@ export async function viewAssistant(view, setTitle, q, toast) {
       }
       case 'appShare': {
         if (!(await shareToClaudeApp(it, toast))) return;
-        if (it.status === 'taslak') await setQueue([{ ...it, id: uid(), status: 'harici', answer: undefined, createdAt: Date.now(), doneAt: undefined }, ...qq]);
+        if (it.status === 'taslak' || it.status === 'yerel') await setQueue([{ ...it, id: uid(), status: 'harici', answer: undefined, createdAt: Date.now(), doneAt: undefined }, ...qq]);
         else await updateItem(id, { status: 'harici' });
         rerender();
+        break;
+      }
+      case 'pasteClip': {
+        try {
+          const v = await navigator.clipboard.readText();
+          if (!v.trim()) return toast('Pano boş. Önce Claude\'da cevabı kopyala.');
+          b.closest('[data-item]').querySelector('[data-paste]').value = v;
+          toast('Yapıştırıldı. Kontrol edip 💾 Cevabı kaydet\'e bas.');
+        } catch {
+          toast('Panoya erişilemedi; kutuya uzun basıp Yapıştır\'ı seç.', 3500);
+        }
         break;
       }
       case 'saveAns': {

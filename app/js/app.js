@@ -3,7 +3,7 @@ import { processDoc, kindOf, openPdf, renderPdfPage } from './extract.js';
 import { viewCalcList, viewCalc } from './calcview.js';
 import { fetchUpdates, homeBanner, viewUpdates, docUpdates } from './updates.js';
 import { viewTables, viewTable, loadTables, searchTables } from './tables.js';
-import { viewAssistant } from './assistant.js';
+import { viewAssistant, receiveShared } from './assistant.js';
 import { backupCard } from './backup.js';
 import { buildIndex, addDoc, removeDoc, search, highlight, esc, norm, findRanges } from './search.js';
 
@@ -599,6 +599,12 @@ async function init() {
   const all = await db.allDocs();
   buildIndex(all.filter((d) => d.pages?.length));
   docs = all.map(summary);
+  // Paylaşım hedefi: başka uygulamadan (ör. Claude) paylaşılan metin "./?text=…" ile gelir
+  const sp = new URLSearchParams(location.search);
+  if (['text', 'title', 'url'].some((k) => sp.has(k))) {
+    const got = await receiveShared(sp);
+    history.replaceState(null, '', location.pathname + (got ? '#/asistan' : location.hash));
+  }
   route();
   fetchUpdates().then(() => !parseHash().parts.length && $('#updates') && homeBanner($('#updates'), docs));
   db.setMeta('aiKey', '').catch(() => {}); // eski sürümden kalan API anahtarını telefondan sil

@@ -42,7 +42,8 @@ Telefonda çevrimdışı çalışan kişisel çevre mühendisliği uygulaması (
 ## Faz 5 (tamamlandı): Asistan
 - Şablonlar: serbest soru, belge özeti, mevzuat özeti, hesap raporu, deşarj uygunluk.
 - "Claude uygulamasında sor": soru, şablon talimatı, kısa kurallar ve ekler (belgenin kendisi, kayıtlı hesap raporu) Android paylaş menüsüyle Claude uygulamasına aktarılır; cevap kullanıcının Claude Pro hesabından gelir. API anahtarı kullanılmaz.
-- Cevap yapıştırılıp uygulamada saklanabilir (PDF, paylaşım).
+- Cevap "📋 Panodan yapıştır" ile tek dokunuşla ya da Claude uygulamasından paylaş menüsüyle (uygulama ana ekrana yüklüyse, manifest `share_target`) geri alınıp ilgili soruya kaydedilir.
+- ⚡ Hemen cevapla (`app/js/quick.js`): yapay zekâ ve internet olmadan; sektör + parametre → resmî tablodaki limit, ölçüm değerleri verilirse uygunluk karşılaştırması, numune alma sıklığı (debi / eşdeğer nüfus), "madde N" → kütüphanedeki madde metni, ilgili hesap ekranları ve kütüphane eşleşmeleri. Her cevap kaynak tabloya bağlantılı.
 - Çevrimdışı taslak: yapay zekâ kullanmadan belge yapısından (madde ve tablo başlıkları, RG tarihi) ve kayıtlı hesaplardan rapor taslağı.
 
 ## Yedekleme

@@ -4,10 +4,13 @@ import { esc } from './search.js';
 
 function inline(s) {
   return esc(s)
+    .replace(/\\\*/g, '\u0001') // \* = düz yıldız (dipnot işareti), biçimlendirilmez
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, '$1<i>$2</i>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\((#\/[^)\s"]+)\)/g, '<a href="$2">$1</a>') // uygulama içi bağlantı
+    .replace(/\u0001/g, '*');
 }
 
 export function mdToHtml(md) {
