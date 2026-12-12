@@ -613,7 +613,11 @@ async function init() {
 
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller; // ilk kurulumda yeniden yükleme yapma
-    const reg = await navigator.serviceWorker.register('sw.js');
+    // updateViaCache 'none': sw-manifest.js tarayıcı önbelleğinden (GitHub Pages 10 dk) okunmasın,
+    // yeni sürüm yayınlanır yayınlanmaz görülsün.
+    const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+    // Uygulama arka plandan öne gelince de yeni sürüm var mı bakılır (telefonda uygulama günlerce açık kalabiliyor).
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && navigator.onLine && reg.update().catch(() => {}));
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
       w?.addEventListener('statechange', () => {

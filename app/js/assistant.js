@@ -2,7 +2,7 @@
 // (kullanıcının Claude Pro hesabıyla, API anahtarı gerekmez). Cevap istenirse yapıştırılıp saklanır.
 // İnternet yokken yapay zekâ kullanmayan taslak rapor da çıkarılabilir.
 import { db, uid } from './db.js';
-import { esc, search } from './search.js';
+import { esc } from './search.js';
 import { mdToHtml } from './md.js';
 import { calcMarkdown, savedCalcs } from './calcview.js';
 import { quickAnswer } from './quick.js';
@@ -97,79 +97,16 @@ async function shareToClaudeApp(item, toast) {
 }
 
 
-// ---------------- çevrimdışı taslaklar (yapay zekâ kullanılmaz) ----------------
-const MADDE_RE = /^\s*(MADDE|Madde)\s+(\d+[A-Za-zÇĞİÖŞÜçğıöşü/]*)\s*[-–—]\s*(.{0,90})/;
-async function docOutline(docId) {
-  const doc = await db.getDoc(docId);
-  if (!doc) return null;
-  const pages = (doc.pages || []).map(pageText);
-  const full = pages.join('\n');
-  const rg = full.match(/Resm[iî]\s+Gazete\s+Tarihi\s*:?\s*([0-9./]+)[^\n]{0,40}?Say[ıi]s[ıi]\s*:?\s*(\d+)/i);
-  const maddeler = [];
-  const tablolar = new Map();
-  pages.forEach((t, i) => {
-    const lines = t.split('\n');
-    lines.forEach((l, j) => {
-      const m = l.match(MADDE_RE);
-      if (m) {
-        // Başlık genelde MADDE satırından bir önceki satırdadır.
-        const prev = (lines[j - 1] || '').trim();
-        const head = prev && prev.length < 80 && !/[.;:]$/.test(prev) && !MADDE_RE.test(prev) ? prev : '';
-        maddeler.push({ no: m[2], head, page: i + 1, first: m[3].trim().replace(/[.…]+$/, '') });
-      }
-      const tm = l.match(/\b(Tablo|TABLO)\s*:?\s*(\d+(?:\.\d+)*[A-Za-z]?)\b[\s:.\-–]*(.{0,70})/);
-      if (tm && !tablolar.has(tm[2])) tablolar.set(tm[2], { no: tm[2], text: tm[3].trim(), page: i + 1 });
-    });
-  });
-  return { doc, pages, rg, maddeler, tablolar: [...tablolar.values()] };
-}
-
+// ---------------- hesaptan rapor (yapay zekâ kullanılmaz) ----------------
 async function offlineDraft(item) {
-  const t = tpl(item.template);
-  const L = [];
-  const docs = (item.attachments || []).filter((a) => a.type === 'doc');
-  const calcs = (item.attachments || []).filter((a) => a.type === 'calc');
   const hist = await db.getMeta('calcHistory', []);
-
-  if (item.template === 'hesap' || (item.template === 'desarj' && calcs.length)) {
-    for (const a of calcs) {
-      const m = calcMarkdown(hist.find((h) => h.id === a.id) || {});
-      if (m) L.push(m.md, '');
-    }
-    if (!L.length) L.push('# Hesap Raporu', '', 'Taslak için **Kayıtlı hesap ekle** ile bir hesap seç. (Hesaplar ekranında 💾 Kaydet ile kaydedebilirsin.)');
-    if (item.template === 'desarj') {
-      L.unshift('# Deşarj Uygunluk Değerlendirmesi (taslak)', '', '## Tesis / numune bilgisi', item.prompt || '- Sektör, alıcı ortam ve numune türü (anlık / 2 saatlik kompozit / 24 saatlik kompozit) yazılmalı.', '', '## Uygulanan tablo', '- Yönetmelik ve tablo numarası **doğrulanmalı**. Limitler kayıtlı hesaptaki kullanıcı girdisidir.', '', '## Karşılaştırma');
-      L.push('## Sonuç ve öneriler', '- Değerlendirme mühendis tarafından tamamlanmalı.');
-    }
-  } else if (item.template === 'ozet' || item.template === 'mevzuat') {
-    if (!docs.length) L.push('Taslak için **Belge ekle** ile kütüphaneden bir belge seç.');
-    for (const a of docs) {
-      const o = await docOutline(a.id);
-      if (!o) continue;
-      L.push(`# ${o.doc.title} — ${item.template === 'mevzuat' ? 'Mevzuat Özeti' : 'Belge Özeti'} (çevrimdışı taslak)`, '');
-      L.push(`- Dosya: ${o.doc.fileName || '—'} · ${o.pages.length} sayfa${o.doc.category ? ' · ' + o.doc.category : ''}`);
-      L.push(`- Resmî Gazete: ${o.rg ? `${o.rg[1]}, Sayı ${o.rg[2]} (belgeden okundu)` : 'belgede bulunamadı — **doğrulanmalı**'}`);
-      if (item.template === 'mevzuat') {
-        const amac = o.maddeler.find((x) => /amaç/i.test(x.head));
-        const kapsam = o.maddeler.find((x) => /kapsam/i.test(x.head));
-        L.push('', '## Kapsam', kapsam ? `- Madde ${kapsam.no} (s. ${kapsam.page}): ${kapsam.first}…` : '- Kapsam maddesi otomatik bulunamadı.');
-        if (amac) L.push(`- Amaç – Madde ${amac.no} (s. ${amac.page}): ${amac.first}…`);
-      }
-      L.push('', `## Madde başlıkları (${o.maddeler.length})`);
-      if (o.maddeler.length) L.push(...o.maddeler.slice(0, 150).map((x) => `- **Madde ${x.no}**${x.head ? ' – ' + x.head : ''} (s. ${x.page})`));
-      else L.push('- "MADDE n –" biçiminde madde bulunamadı (belge mevzuat biçiminde olmayabilir).');
-      L.push('', `## Tablolar / ekler (${o.tablolar.length})`);
-      if (o.tablolar.length) L.push(...o.tablolar.slice(0, 80).map((x) => `- **Tablo ${x.no}** ${x.text} (s. ${x.page})`));
-      else L.push('- Tablo atfı bulunamadı.');
-      L.push('', '## Sayısal limitler', '- Çevrimdışı taslakta limit değeri yazılmaz; ilgili tabloyu belgeden aç (Tablolar sekmesi veya belge içinde arama).', '');
-    }
-  } else {
-    const hits = item.prompt ? search(item.prompt, { limit: 8 }) : [];
-    L.push('# Çevrimdışı ön bilgi', '', 'Bu bir yapay zekâ cevabı değil; kütüphanende sorunla ilgili bulunan yerler:', '');
-    if (hits.length) for (const h of hits) L.push(`- **${h.title}**, s. ${h.page}: ${h.snippet.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').slice(0, 220)}…`);
-    else L.push('- Kütüphanede eşleşme bulunamadı.');
+  const L = [];
+  for (const a of (item.attachments || []).filter((x) => x.type === 'calc')) {
+    const m = calcMarkdown(hist.find((h) => h.id === a.id) || {});
+    if (m) L.push(m.md, '');
   }
-  L.push('', '---', '*Bu taslak internet olmadan, yapay zekâ kullanılmadan belge yapısından ve kayıtlı hesaplardan otomatik üretildi. İçeriği mühendis kontrol etmelidir.*');
+  if (!L.length) L.push('# Hesap Raporu', '', 'Rapor için **Kayıtlı hesap ekle** ile bir hesap seç. (Hesaplar ekranında 💾 Kaydet ile kaydedilir.)');
+  L.push('---', '*Bu rapor yapay zekâ kullanılmadan, kayıtlı hesaptan otomatik hazırlandı. İçeriği mühendis kontrol etmelidir.*');
   return L.join('\n');
 }
 
@@ -180,7 +117,7 @@ const STATUS = {
   hazir: ['🕓', 'Henüz sorulmadı'],
   harici: ['📱', 'Claude uygulamasında soruldu'],
   tamam: ['✅', 'Cevap kaydedildi'],
-  taslak: ['📄', 'Çevrimdışı taslak'],
+  taslak: ['📄', 'Uygulamanın hazırladığı rapor'],
   yerel: ['⚡', 'Uygulamanın cevabı'],
 };
 const QUICK = new Set(['serbest', 'desarj']); // "Hemen cevapla" bu şablonlarda
@@ -235,7 +172,7 @@ function itemCard(it, open) {
     <div class="row" style="gap:6px;margin-top:8px">
       ${status === 'tamam' || status === 'taslak' || status === 'yerel' ? `<button class="btn small" data-act="copy">📋 Kopyala</button><button class="btn small" data-act="share">📤 Paylaş</button><button class="btn small" data-act="print">🖨️ PDF</button>` : ''}
       ${status !== 'tamam' ? `<button class="btn small ${status === 'harici' ? '' : 'primary'}" data-act="appShare">📱 ${status === 'harici' ? 'Tekrar paylaş' : status === 'yerel' ? "Claude'a da sor" : 'Claude uygulamasında sor'}</button>` : ''}
-      ${status === 'hazir' ? `<button class="btn small" data-act="draftOf">📄 Taslak çıkar</button>` : ''}
+      ${status === 'hazir' && it.template === 'hesap' && (it.attachments || []).some((a) => a.type === 'calc') ? `<button class="btn small" data-act="draftOf">🧮 Hesaptan rapor çıkar</button>` : ''}
       <button class="btn small danger" data-act="del">🗑️</button>
     </div></details></div>`;
 }
@@ -285,9 +222,9 @@ export async function viewAssistant(view, setTitle, q, toast) {
       <div class="row" style="gap:6px;margin-top:10px">
         ${QUICK.has(draft.template) ? '<button class="btn primary" id="aiQuick">⚡ Hemen cevapla</button>' : ''}
         <button class="btn ${QUICK.has(draft.template) ? '' : 'primary'}" id="aiApp">📱 Claude'a sor</button>
-        ${QUICK.has(draft.template) ? '' : '<button class="btn" id="aiDraft" title="İnternet ve yapay zekâ olmadan">📄 Çevrimdışı taslak</button>'}
+        ${draft.template === 'hesap' ? '<button class="btn" id="aiDraft" title="İnternet ve yapay zekâ olmadan">🧮 Hesaptan rapor çıkar</button>' : ''}
       </div>
-      <p class="small muted" style="margin:8px 0 0">${QUICK.has(draft.template) ? '⚡ Hemen cevapla: uygulama, resmî tablolardan ve kütüphanendeki belgelerden kaynağıyla cevap verir (internet ve yapay zekâ yok). ' : ''}📱 Claude'a sor: soru ve ekler paylaş menüsüyle Claude uygulamasına gider (Pro hesabın; ekler Anthropic'e gönderilir).</p>
+      <p class="small muted" style="margin:8px 0 0">${QUICK.has(draft.template) ? '⚡ Hemen cevapla: uygulama, resmî tablolardan ve kütüphanendeki belgelerden kaynağıyla cevap verir (internet ve yapay zekâ yok). ' : draft.template === 'hesap' ? '🧮 Hesaptan rapor çıkar: eklediğin kayıtlı hesaptan 8 bölümlük hesap raporu hazırlar (internet ve yapay zekâ yok). ' : ''}📱 Claude'a sor: soru ve ekler paylaş menüsüyle Claude uygulamasına gider (Pro hesabın; ekler Anthropic'e gönderilir).</p>
     </div>
     <div id="aiList">${queue.length ? queue.map((it, i) => itemCard(it, i === 0 || it.id === q.get?.('ac'))).join('') : '<p class="muted" style="text-align:center">Henüz istek yok.</p>'}</div>`;
 
@@ -380,8 +317,7 @@ export async function viewAssistant(view, setTitle, q, toast) {
     rerender();
   });
   view.querySelector('#aiDraft')?.addEventListener('click', async () => {
-    const err = validate();
-    if (err) return toast(err);
+    if (!draft.attachments.some((a) => a.type === 'calc')) return toast('Önce 🧮 Kayıtlı hesap ekle ile bir hesap seç. (Hesaplar ekranında 💾 Kaydet ile kaydedilir.)', 4000);
     const it = newItem('taslak');
     it.answer = await offlineDraft(it);
     it.doneAt = Date.now();
@@ -412,7 +348,7 @@ export async function viewAssistant(view, setTitle, q, toast) {
           area.id = 'printArea';
           document.body.appendChild(area);
         }
-        area.innerHTML = mdToHtml(it.answer) + `<p class="foot">Çevre Mühendisliği Cep Asistanı · ${it.status === 'taslak' ? 'çevrimdışı taslak' : 'Claude ile hazırlandı'} · ${new Date(it.doneAt || it.createdAt).toLocaleString('tr-TR')}. İçerik mühendis tarafından kontrol edilmelidir.</p>`;
+        area.innerHTML = mdToHtml(it.answer) + `<p class="foot">Çevre Mühendisliği Cep Asistanı · ${it.status === 'taslak' || it.status === 'yerel' ? 'uygulama tarafından, yapay zekâ kullanılmadan hazırlandı' : 'Claude ile hazırlandı'} · ${new Date(it.doneAt || it.createdAt).toLocaleString('tr-TR')}. İçerik mühendis tarafından kontrol edilmelidir.</p>`;
         window.print();
         break;
       }
