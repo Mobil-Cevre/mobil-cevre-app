@@ -1,6 +1,17 @@
 {
  "items": [
   {
+   "tarih": "2026-12-23",
+   "baslik": "2872 Sayılı Çevre Kanunu Uyarınca Verilecek İdari Para Cezalarına İlişkin Tebliğ (2027/1)",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261223-5.htm",
+   "tur": "Tebliğ",
+   "mukerrer": false,
+   "seviye": "takip",
+   "takip": [
+    "Çevre Kanunu"
+   ]
+  },
+  {
    "tarih": "2026-12-18",
    "baslik": "2872 Sayılı Çevre Kanunu Uyarınca Alınacak Geri Kazanım Katılım Payı Tutarlarına İlişkin Tebliğ (2027/1)",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261218-6.htm",
@@ -71,8 +82,8 @@
    ]
   }
  ],
- "sonTarih": "2026-12-22",
- "taramaZamani": "2026-12-22T04:56:55.732Z",
+ "sonTarih": "2026-12-23",
+ "taramaZamani": "2026-12-23T04:57:47.171Z",
  "takipListesi": [
   "Çevre Kanunu",
   "Su Kirliliği Kontrolü Yönetmeliği",
