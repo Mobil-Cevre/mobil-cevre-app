@@ -1,6 +1,18 @@
 {
  "items": [
   {
+   "tarih": "2026-12-26",
+   "baslik": "İçme Suyu Arıtma Tesislerini İşletecek Personelin Eğitimi ve Sertifikalandırılmasına İlişkin Tebliğ",
+   "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261226-9.htm",
+   "tur": "Tebliğ",
+   "mukerrer": false,
+   "seviye": "ilgili",
+   "kelimeler": [
+    "icme suyu",
+    "aritma"
+   ]
+  },
+  {
    "tarih": "2026-12-23",
    "baslik": "2872 Sayılı Çevre Kanunu Uyarınca Verilecek İdari Para Cezalarına İlişkin Tebliğ (2027/1)",
    "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261223-5.htm",
@@ -82,8 +94,8 @@
    ]
   }
  ],
- "sonTarih": "2026-12-25",
- "taramaZamani": "2026-12-25T05:00:14.466Z",
+ "sonTarih": "2026-12-26",
+ "taramaZamani": "2026-12-26T04:52:39.489Z",
  "takipListesi": [
   "Çevre Kanunu",
   "Su Kirliliği Kontrolü Yönetmeliği",
